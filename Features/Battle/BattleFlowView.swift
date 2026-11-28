@@ -319,7 +319,7 @@ struct BattleFlowView: View {
                     LazyVStack(alignment: .leading, spacing: TMSpace.md) {
                         step(session, coach: coach, showsUnits: showsUnits)
                     }
-                    .environment(\.coachDisplay, coachDisplay(session, coach: coach))
+                    .environment(\.coachDisplay, columnCoachDisplay(session, coach: coach, showsUnits: showsUnits))
                     .task(id: BattleChrome.coachKey(session: session, coach: coach)) {
                         store.noteCoachStep(BattleChrome.coachKey(session: session, coach: coach), turn: session.turn)
                     }
@@ -427,6 +427,14 @@ struct BattleFlowView: View {
             firstSeenTurn: store.coachFirstSeen[BattleChrome.coachKey(session: session, coach: coach)],
             turn: session.turn
         )
+    }
+
+    /// The phone-landscape step column is about 300 pt wide and ~250 pt tall, so the first-time paragraph moves
+    /// behind the "?" there and the step's controls stay above the fold.
+    private func columnCoachDisplay(_ session: MatchSession, coach: BattleCoach, showsUnits: Bool) -> CoachDisplay {
+        let display = coachDisplay(session, coach: coach)
+        if !showsUnits, verticalSizeClass == .compact, display == .full { return .brief }
+        return display
     }
 
     private var stageLayout: BattleStageLayout {

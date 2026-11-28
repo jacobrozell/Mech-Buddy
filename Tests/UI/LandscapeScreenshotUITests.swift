@@ -202,6 +202,203 @@ final class LandscapeScreenshotUITests: XCTestCase {
         }
     }
 
+    /// 2-side Play game on the Ridge Line board with a Control the Field objective and real dice. Takes the board
+    /// sheet, the solver (dice section, damage preview), a natural-12 crit, Clean up and the objective score card.
+    @MainActor
+    func testBattleExtras() throws {
+        let app = launch()
+        go(app.buttons["as.play.new"])
+        go(app.buttons["as.play.setup.continue"])
+        go(app.buttons["as.play.setup.continue"])
+        add(app, side: "A", card: "locust-lct-7v", search: "Locust", shotName: nil)
+        go(app.buttons["as.play.setup.forces.side.B"])
+        add(app, side: "B", card: "wasp-wsp-5a", search: "Wasp", shotName: nil)
+        go(app.buttons["as.play.setup.continue"])
+        let ridge = app.buttons["as.play.setup.board.ridgeLine"]
+        go(ridge)
+        shot(app, "setup-4-battlefield-with-board")
+        go(app.buttons["as.play.setup.continue"])
+        let cotf = element(app, "as.play.setup.objective.controlTheField")
+        go(cotf)
+        shot(app, "setup-5-rules-objective-chosen")
+        go(app.buttons["as.play.setup.continue"])
+        go(app.buttons["as.play.setup.start"])
+        XCTAssertTrue(element(app, "as.ridge.tablePrep").waitForExistence(timeout: 12))
+        shot(app, "table-setup-board")
+        var seen = Set<String>()
+        let deadline = Date().addingTimeInterval(240)
+        while Date() < deadline {
+            let tableReady = app.buttons["as.ridge.tableReady"]
+            let skip = app.buttons["as.battle.skipRemaining"]
+            let primary = app.buttons["as.battle.primary"]
+            let sideFirst = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Side A moves first'")).firstMatch
+            for title in ["Start shooting anyway", "Done shooting anyway"] where app.buttons[title].exists && app.buttons[title].isHittable { app.buttons[title].tap() }
+            if tableReady.exists, tableReady.isHittable {
+                tableReady.tap()
+            } else if element(app, "as.crit.sheet").exists {
+                shot(app, "battle-crit-sheet")
+                seen.insert("critsheet")
+                for face in ["First die 4", "Second die 3"] where app.buttons[face].exists { app.buttons[face].tap() }
+                shot(app, "battle-crit-sheet-dice")
+                let apply = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'as.crit.' AND NOT identifier ENDSWITH 'sheet'")).firstMatch
+                if apply.exists, apply.isHittable { apply.tap() } else if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() }
+            } else if element(app, "as.sator.sheet").exists {
+                if seen.contains("solved") { if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() }; continue }
+                let target = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'as.sator.pick.target.'")).firstMatch
+                if target.exists, target.isHittable { target.tap(); Thread.sleep(forTimeInterval: 0.6) }
+                shot(app, "battle-solver-shot")
+                for face in ["First die 6", "Second die 6"] {
+                    scrollInto(app, app.buttons[face])
+                    if app.buttons[face].exists { app.buttons[face].tap() }
+                }
+                shot(app, "battle-solver-dice")
+                scrollInto(app, element(app, "as.sator.apply"))
+                shot(app, "battle-damage-preview")
+                let resolve = app.buttons["as.sator.resolve"]
+                if resolve.exists, resolve.isHittable { resolve.tap(); seen.insert("solved"); Thread.sleep(forTimeInterval: 1) }
+                else { miss("solver", "resolve not available"); seen.insert("solved"); app.swipeDown() }
+            } else if skip.exists, skip.isHittable {
+                if seen.insert("movement").inserted {
+                    shot(app, "battle-two-movement")
+                    let board = app.buttons["as.battle.board"]
+                    if board.exists { board.tap(); shot(app, "battle-board-sheet"); if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() } }
+                }
+                skip.tap()
+            } else if sideFirst.exists, sideFirst.isHittable {
+                sideFirst.tap()
+            } else if element(app, "as.initiative.agree").exists, !element(app, "as.initiative.agree").isHittable {
+                scrollToolColumn(app)
+            } else if element(app, "as.initiative.agree").exists {
+                if seen.insert("init").inserted { shot(app, "battle-two-initiative-real") }
+                element(app, "as.initiative.agree").tap()
+            } else if app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'as.battle.shoot.'")).firstMatch.exists, !seen.contains("solved") {
+                if seen.insert("combat").inserted { shot(app, "battle-two-combat") }
+                app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'as.battle.shoot.'")).firstMatch.tap()
+                Thread.sleep(forTimeInterval: 1)
+            } else if app.buttons["as.battle.objective.lanceA.inPosition.0"].exists {
+                if seen.insert("score").inserted { shot(app, "battle-score-card"); scrollInto(app, app.buttons["as.battle.primary"]); shot(app, "battle-score-card-bottom") }
+                break
+            } else if primary.exists, primary.isHittable, primary.isEnabled, primary.label != "Solve a shot" {
+                let key = primary.label.replacingOccurrences(of: " ", with: "-").lowercased()
+                if seen.insert("step-" + key).inserted { shot(app, "battle-extra-" + key) }
+                if primary.label == "Score and next turn" { break }
+                primary.tap()
+            } else {
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+        if !seen.contains("score") { miss("battle-extras", "never reached the Score step; seen \(seen)") }
+        shot(app, "battle-extras-last")
+    }
+
+    @MainActor
+    private func scrollToolColumn(_ app: XCUIApplication) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.6))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.25)))
+    }
+
+    /// Onboarding steps, the five tabs and the lore, rules and force screens behind them.
+    @MainActor
+    func testTabsAndOnboarding() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui_testing", "-reset_state", "-enable_full_product_surface"]
+        app.launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 1.5)
+        for step in 1...6 {
+            shot(app, "onboarding-\(step)")
+            let next = app.buttons["onboarding.continue"]
+            if next.waitForExistence(timeout: 4), next.isHittable { next.tap() } else { scrollInto(app, next); if next.exists { next.tap() } else { break } }
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+        shot(app, "onboarding-last")
+        // Finish, or skip when the last step has no Continue.
+        for _ in 0..<2 {
+            let skip = app.buttons["onboarding.skip"]
+            if skip.exists, skip.isHittable { skip.tap(); Thread.sleep(forTimeInterval: 0.8) }
+        }
+        guard app.tabBars.firstMatch.waitForExistence(timeout: 10) else { miss("onboarding", "never reached the tab bar"); return }
+        let tabs = app.tabBars.firstMatch
+        tabs.buttons["Learn"].tap()
+        shot(app, "learn-home")
+        let mission = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ridge Line'")).firstMatch
+        if mission.waitForExistence(timeout: 3) { mission.tap(); shot(app, "learn-mission") ; app.swipeDown() }
+        let how = element(app, "learn.howToPlay")
+        if how.exists { scrollInto(app, how); go(how); shot(app, "learn-howtoplay"); app.navigationBars.buttons.firstMatch.firstMatchTap() }
+        tabs.buttons["Rules"].tap()
+        shot(app, "rules-home")
+        let topic = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'rules.' AND identifier CONTAINS '.detail.'")).firstMatch
+        if topic.waitForExistence(timeout: 3) { scrollInto(app, topic); topic.tap(); shot(app, "rules-topic"); app.navigationBars.buttons.firstMatch.firstMatchTap() }
+        let box = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'box'")).firstMatch
+        if box.exists, box.isHittable { box.tap(); shot(app, "rules-box"); if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() } }
+        let lore = element(app, "as.lore.entry")
+        if lore.exists { scrollInto(app, lore); go(lore); shot(app, "lore-overview")
+            let era = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'as.lore.era.'")).firstMatch
+            if era.exists { scrollInto(app, era); era.tap(); shot(app, "lore-era"); app.navigationBars.buttons.firstMatch.firstMatchTap() }
+            let tl = element(app, "as.lore.timeline")
+            if tl.exists { scrollInto(app, tl); tl.tap(); shot(app, "lore-timeline") }
+        } else { miss("lore", "no as.lore.entry on the Rules tab") }
+        tabs.buttons["Force"].tap()
+        shot(app, "force-home")
+        let coll = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'force.collection'")).firstMatch
+        if coll.exists { scrollInto(app, coll); shot(app, "force-collection") }
+        let edit = element(app, "force.collection.edit")
+        if edit.exists, edit.isHittable { edit.tap(); shot(app, "force-collection-sheet"); app.buttons["force.collection.cancel"].firstMatchTap(); app.buttons["force.collection.done"].firstMatchTap() }
+        tabs.buttons["Settings"].tap()
+        shot(app, "settings-home")
+        scrollInto(app, element(app, "settings.deleteAll"))
+        shot(app, "settings-bottom")
+    }
+
+    /// Clash of Steel: battlefield support, building rules and the scenario rules sheet in landscape.
+    @MainActor
+    func testClashOfSteel() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui_testing", "-reset_state", "-skip_onboarding", "-open_mission", "clash-of-steel"]
+        app.launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 1.5)
+        shot(app, "clash-start")
+        let open = app.buttons["cos.rules.open"]
+        guard open.waitForExistence(timeout: 20) else { miss("clash", "no scenario rules button"); return }
+        open.tap()
+        shot(app, "cos-rules-sheet")
+        go(app.buttons["cos.support.A"])
+        shot(app, "cos-support-buy")
+        let strike = app.steppers["cos.support.buy.lightStrike"]
+        if strike.exists { strike.buttons.element(boundBy: 1).tap() }
+        app.steppers["cos.support.buy.sniper"].buttons.element(boundBy: 1).firstMatchTap()
+        shot(app, "cos-support-bought")
+        go(app.buttons["cos.support.lock"])
+        shot(app, "cos-support-locked")
+        app.navigationBars["Side A"].buttons.firstMatch.firstMatchTap()
+        let building = app.descendants(matching: .any)["cos.building.L1"].firstMatch
+        scrollInto(app, building)
+        building.tap()
+        shot(app, "cos-building")
+        app.navigationBars.buttons.firstMatch.firstMatchTap()
+        app.buttons["cos.rules.done"].firstMatchTap()
+        // The mission table with its board and the scenario button.
+        let tableReady = app.buttons["as.ridge.tableReady"]
+        if tableReady.waitForExistence(timeout: 5) { shot(app, "table-setup-clash"); tableReady.tap() }
+        shot(app, "clash-battle")
+        let board = app.buttons["as.battle.board"]
+        if board.exists { board.tap(); shot(app, "battle-board-sheet-clash"); if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() } }
+        // Use support in the Combat Phase: skip ahead via the dock until the support entry shows.
+        for _ in 0..<8 {
+            let support = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'support'")).firstMatch
+            if support.exists, support.isHittable, support.identifier != "cos.rules.open" { support.tap(); shot(app, "battle-use-support"); app.swipeDown(); break }
+            let skip = app.buttons["as.battle.skipRemaining"]
+            let primary = app.buttons["as.battle.primary"]
+            let sideFirst = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Side A moves first'")).firstMatch
+            if sideFirst.exists, sideFirst.isHittable { sideFirst.tap() }
+            else if skip.exists, skip.isHittable { skip.tap() }
+            else if primary.exists, primary.isHittable, primary.label != "Solve a shot" { primary.tap() }
+            else { Thread.sleep(forTimeInterval: 0.5) }
+        }
+        shot(app, "clash-last")
+    }
+
     // MARK: Helpers
 
     @MainActor
@@ -223,8 +420,16 @@ final class LandscapeScreenshotUITests: XCTestCase {
 
     @MainActor
     private func go(_ element: XCUIElement) {
-        guard element.waitForExistence(timeout: 6) else { miss("go", "missing \(element)"); return }
-        if !element.isHittable { miss("go", "not hittable at first: \(element.identifier)") }
+        guard element.waitForExistence(timeout: 6) else {
+            // Lazy lists: the element may only exist once scrolled near.
+            scrollInto(XCUIApplication(), element)
+            guard element.exists else { miss("go", "missing \(element)"); return }
+            element.tap()
+            Thread.sleep(forTimeInterval: 0.6)
+            return
+        }
+        if !element.isHittable { scrollInto(XCUIApplication(), element) }
+        if !element.isHittable { miss("go", "not hittable: \(element.identifier)") }
         element.tap()
         Thread.sleep(forTimeInterval: 0.6)
     }

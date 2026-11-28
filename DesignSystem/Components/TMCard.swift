@@ -5,6 +5,8 @@ struct TMCard<Content: View>: View {
     var isRaised: Bool = false
     /// Tighter padding for dense battle rows, where eight ’Mechs share one screen.
     var isCompact: Bool = false
+    /// Half-width landscape rows: vertical padding drops to 6 pt so 4 v 4 fits the 402 pt phone height.
+    var isTight: Bool = false
     @ViewBuilder var content: () -> Content
 
     @Environment(\.colorScheme) private var colorScheme
@@ -18,7 +20,7 @@ struct TMCard<Content: View>: View {
             }
             content()
                 .padding(.horizontal, isCompact ? TMSpace.md : TMSpace.lg)
-                .padding(.vertical, isCompact ? TMSpace.sm : TMSpace.lg)
+                .padding(.vertical, isTight ? 6 : isCompact ? TMSpace.sm : TMSpace.lg)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(cardBackground)
