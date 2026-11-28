@@ -307,14 +307,14 @@ final class LandscapeScreenshotUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.5)
         for step in 1...6 {
             shot(app, "onboarding-\(step)")
-            let next = app.buttons["onboarding.continue"]
+            let next = element(app, "onboarding.continue")
             if next.waitForExistence(timeout: 4), next.isHittable { next.tap() } else { scrollInto(app, next); if next.exists { next.tap() } else { break } }
             Thread.sleep(forTimeInterval: 0.6)
         }
         shot(app, "onboarding-last")
         // Finish, or skip when the last step has no Continue.
         for _ in 0..<2 {
-            let skip = app.buttons["onboarding.skip"]
+            let skip = element(app, "onboarding.skip")
             if skip.exists, skip.isHittable { skip.tap(); Thread.sleep(forTimeInterval: 0.8) }
         }
         guard app.tabBars.firstMatch.waitForExistence(timeout: 10) else { miss("onboarding", "never reached the tab bar"); return }
@@ -371,12 +371,12 @@ final class LandscapeScreenshotUITests: XCTestCase {
         shot(app, "cos-support-bought")
         go(app.buttons["cos.support.lock"])
         shot(app, "cos-support-locked")
-        app.navigationBars["Side A"].buttons.firstMatch.firstMatchTap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.07, dy: 0.1)).tap()
         let building = app.descendants(matching: .any)["cos.building.L1"].firstMatch
         scrollInto(app, building)
         building.tap()
         shot(app, "cos-building")
-        app.navigationBars.buttons.firstMatch.firstMatchTap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.07, dy: 0.1)).tap()
         app.buttons["cos.rules.done"].firstMatchTap()
         // The mission table with its board and the scenario button.
         let tableReady = app.buttons["as.ridge.tableReady"]
@@ -418,6 +418,18 @@ final class LandscapeScreenshotUITests: XCTestCase {
         app.descendants(matching: .any)[id]
     }
 
+    /// `exists && isHittable` without failing the test when a lazy row vanishes between the two lookups.
+    @MainActor
+    private func hittable(_ element: XCUIElement) -> Bool {
+        var result = false
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        XCTExpectFailure("an element can disappear while the list scrolls", options: options) {
+            result = element.exists && element.isHittable
+        }
+        return result
+    }
+
     @MainActor
     private func go(_ element: XCUIElement) {
         guard element.waitForExistence(timeout: 6) else {
@@ -428,8 +440,8 @@ final class LandscapeScreenshotUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.6)
             return
         }
-        if !element.isHittable { scrollInto(XCUIApplication(), element) }
-        if !element.isHittable { miss("go", "not hittable: \(element.identifier)") }
+        if !hittable(element) { scrollInto(XCUIApplication(), element) }
+        if !hittable(element) { miss("go", "not hittable: \(element.identifier)") }
         element.tap()
         Thread.sleep(forTimeInterval: 0.6)
     }
@@ -448,10 +460,10 @@ final class LandscapeScreenshotUITests: XCTestCase {
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
         }
         var tries = 0
-        while (!element.exists || !element.isHittable) && tries < 14 { drag(0.4, 0.12); tries += 1 }
+        while !hittable(element) && tries < 14 { drag(0.4, 0.12); tries += 1 }
         tries = 0
-        while (!element.exists || !element.isHittable) && tries < 28 { drag(0.12, 0.4); tries += 1 }
-        if !element.exists || !element.isHittable { miss("scroll", "could not reach \(element.identifier)") }
+        while !hittable(element) && tries < 28 { drag(0.12, 0.4); tries += 1 }
+        if !hittable(element) { miss("scroll", "could not reach \(element.identifier)") }
     }
 
     @MainActor
