@@ -406,6 +406,7 @@ struct PlayUnitPickerSheet: View {
                         HStack(spacing: TMSpace.md) {
                             searchField
                             filtersMenu
+                            cardEntryIconButton
                         }
                     } else {
                         searchField
@@ -417,6 +418,7 @@ struct PlayUnitPickerSheet: View {
                     }
                 }
                 // Near the top: with the full product catalog the card list is long.
+                if verticalSizeClass != .compact {
                 Section {
                     Button {
                         entryDraft = CardEntryRequest(draft: UserCardDraft())
@@ -426,6 +428,7 @@ struct PlayUnitPickerSheet: View {
                     .accessibilityIdentifier("as.play.setup.cardEntry")
                 } footer: {
                     Text("A mini with no card here? Type the numbers from its card. Saved for later games.")
+                }
                 }
                 if !library.userFaces.isEmpty {
                     let mine = library.userFaces.filter(matches)
@@ -503,6 +506,23 @@ struct PlayUnitPickerSheet: View {
         PlayPicker.ownedChassis(collection: dependencies.preferences.collection, boxes: dependencies.boxSets, library: library)
     }
 
+    /// Landscape: card entry is an icon in the search row (the section below it cost a screen's height).
+    private var cardEntryIconButton: some View {
+        Button {
+            entryDraft = CardEntryRequest(draft: UserCardDraft())
+        } label: {
+            Image(systemName: "square.and.pencil")
+                .font(TMFont.body)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(TMColor.signal)
+        .accessibilityLabel("Enter a card by hand")
+        .accessibilityHint("A mini with no card here? Type the numbers from its card.")
+        .accessibilityIdentifier("as.play.setup.cardEntry")
+    }
+
     private var searchField: some View {
         TextField("Search ’Mechs", text: $query)
             .textInputAutocapitalization(.never)
@@ -558,7 +578,7 @@ struct PlayUnitPickerSheet: View {
                 .frame(minHeight: 44)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .foregroundStyle(TMColor.signal)
         .accessibilityLabel("Filters")
         .accessibilityValue(summary ?? "None")
