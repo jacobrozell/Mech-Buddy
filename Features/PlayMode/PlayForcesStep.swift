@@ -385,6 +385,7 @@ struct PlayUnitPickerSheet: View {
     var side: SideId
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @State private var query = ""
     @State private var size: Int?
@@ -400,11 +401,16 @@ struct PlayUnitPickerSheet: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Search ’Mechs", text: $query)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("as.play.setup.unitPicker.search")
-                    filters
+                    if verticalSizeClass == .compact {
+                        // Landscape: filters sit beside the search field so results get the height.
+                        HStack(spacing: TMSpace.md) {
+                            searchField
+                            filtersMenu
+                        }
+                    } else {
+                        searchField
+                        filters
+                    }
                     if usesOwned {
                         Toggle("Show all cards", isOn: $showAll)
                             .accessibilityIdentifier("as.play.setup.unitPicker.showAll")
@@ -497,21 +503,66 @@ struct PlayUnitPickerSheet: View {
         PlayPicker.ownedChassis(collection: dependencies.preferences.collection, boxes: dependencies.boxSets, library: library)
     }
 
+    private var searchField: some View {
+        TextField("Search ’Mechs", text: $query)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .accessibilityIdentifier("as.play.setup.unitPicker.search")
+    }
+
+    private var sizePicker: some View {
+        Picker("Size", selection: $size) {
+            Text("Any size").tag(Int?.none)
+            ForEach(1...4, id: \.self) { Text("Size \($0)").tag(Int?.some($0)) }
+        }
+        .accessibilityIdentifier("as.play.setup.unitPicker.size")
+    }
+
+    private var techPicker: some View {
+        Picker("Tech", selection: $techBase) {
+            Text("All").tag(CardTechBase?.none)
+            Text("Inner Sphere").tag(CardTechBase?.some(.innerSphere))
+            Text("Clan").tag(CardTechBase?.some(.clan))
+        }
+        .accessibilityIdentifier("as.play.setup.unitPicker.tech")
+    }
+
     private var filters: some View {
         VStack(alignment: .leading, spacing: TMSpace.sm) {
+            sizePicker
+            techPicker.pickerStyle(.segmented)
+        }
+    }
+
+    /// Landscape: one button that opens Size and Tech, and names the active filters.
+    private var filtersMenu: some View {
+        let summary = PlayPicker.filterSummary(size: size, techBase: techBase)
+        return Menu {
             Picker("Size", selection: $size) {
                 Text("Any size").tag(Int?.none)
                 ForEach(1...4, id: \.self) { Text("Size \($0)").tag(Int?.some($0)) }
             }
+            .pickerStyle(.inline)
             .accessibilityIdentifier("as.play.setup.unitPicker.size")
             Picker("Tech", selection: $techBase) {
                 Text("All").tag(CardTechBase?.none)
                 Text("Inner Sphere").tag(CardTechBase?.some(.innerSphere))
                 Text("Clan").tag(CardTechBase?.some(.clan))
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.inline)
             .accessibilityIdentifier("as.play.setup.unitPicker.tech")
+        } label: {
+            Label(summary ?? "Filters", systemImage: summary == nil
+                  ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                .font(TMFont.detail)
+                .frame(minHeight: 44)
         }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .foregroundStyle(TMColor.signal)
+        .accessibilityLabel("Filters")
+        .accessibilityValue(summary ?? "None")
+        .accessibilityIdentifier("as.play.setup.unitPicker.filters")
     }
 
     private func matches(_ face: CardFaceDTO) -> Bool {

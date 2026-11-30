@@ -181,6 +181,18 @@ public enum PlayPicker {
         }
     }
 
+    /// What the compact "Filters" menu shows: nil with no filter on, else e.g. "Size 2 · Clan".
+    public static func filterSummary(size: Int?, techBase: CardTechBase?) -> String? {
+        var parts: [String] = []
+        if let size { parts.append("Size \(size)") }
+        switch techBase {
+        case .innerSphere: parts.append("Inner Sphere")
+        case .clan: parts.append("Clan")
+        default: break
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     /// Search and filters (§ 5.3): name or chassis, Size, Clan / Inner Sphere.
     public static func matches(_ face: CardFaceDTO, query: String, size: Int?, techBase: CardTechBase?) -> Bool {
         if let size, face.sz != size { return false }
