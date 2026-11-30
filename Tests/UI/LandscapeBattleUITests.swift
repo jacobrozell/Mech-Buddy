@@ -164,6 +164,14 @@ final class LandscapeBattleUITests: XCTestCase {
             XCTAssertTrue(dock.isHittable, "Dock not hittable at \(step). Taps: \(taps.joined(separator: " > "))")
             rightEdge = dock.frame.minX
         }
+        if step == "movement" {
+            // Move tiles must be usable in the narrow column: not crushed (labels wrapped a character a line).
+            let walk = app.buttons["as.battle.move.ground"]
+            if walk.exists, !walk.isHittable { scrollToolColumn(app) }
+            XCTAssertTrue(walk.exists, "Move tile missing. Taps: \(taps.joined(separator: " > "))")
+            XCTAssertTrue(walk.isHittable, "Move tile not hittable. Taps: \(taps.joined(separator: " > "))")
+            XCTAssertGreaterThanOrEqual(walk.frame.width, 100, "Move tile squeezed: \(walk.frame)")
+        }
         for side in sides {
             let header = element(app, "as.battle.side.\(side)")
             XCTAssertTrue(header.exists, "Header for \(side) missing at \(step)")
