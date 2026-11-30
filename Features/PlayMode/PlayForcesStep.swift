@@ -410,6 +410,17 @@ struct PlayUnitPickerSheet: View {
                             .accessibilityIdentifier("as.play.setup.unitPicker.showAll")
                     }
                 }
+                // Near the top: with the full product catalog the card list is long.
+                Section {
+                    Button {
+                        entryDraft = CardEntryRequest(draft: UserCardDraft())
+                    } label: {
+                        Label("Enter a card by hand", systemImage: "square.and.pencil").frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("as.play.setup.cardEntry")
+                } footer: {
+                    Text("A mini with no card here? Type the numbers from its card. Saved for later games.")
+                }
                 if !library.userFaces.isEmpty {
                     let mine = library.userFaces.filter(matches)
                     if !mine.isEmpty {
@@ -440,16 +451,6 @@ struct PlayUnitPickerSheet: View {
                             }
                         }
                     }
-                }
-                Section {
-                    Button {
-                        entryDraft = CardEntryRequest(draft: UserCardDraft())
-                    } label: {
-                        Label("Enter a card by hand", systemImage: "square.and.pencil").frame(minHeight: 44)
-                    }
-                    .accessibilityIdentifier("as.play.setup.cardEntry")
-                } footer: {
-                    Text("A mini with no card here? Type the numbers from its card. Saved for later games.")
                 }
             }
             .accessibilityIdentifier("as.play.setup.unitPicker")

@@ -30,6 +30,10 @@ final class PlayModeSavedForcesUITests: XCTestCase {
         XCTAssertTrue(element(app, "as.card.entry.error.name").waitForExistence(timeout: 5))
 
         fill(app, "name", "Raven RVN-3L")
+        // Size has no default: a hand-entered card must say its Size.
+        app.keyboards.buttons["Return"].firstMatch.tap()
+        tap(app.buttons["as.card.entry.size"])
+        tap(app.buttons["Size 1"])
         fill(app, "pv", "28")
         fill(app, "move", "6")
         fill(app, "tmm", "2")
