@@ -1,0 +1,82 @@
+import Foundation
+import Testing
+import MechBuddyData
+
+/// Products catalog: ForcePacks, boxes and map packs in as-box-sets.json, with their card faces.
+@Suite("Products catalog")
+struct ProductCatalogTests {
+    private var catalog: BundleContentCatalogRepository {
+        BundleContentCatalogRepository(bundle: Bundle(for: CollectionBundleToken.self))
+    }
+
+    private var legacy: Set<String> { ["agoac", "alpha-strike-box", "starter-box", "core-box", "mercenaries-box"] }
+
+    @Test("Every product decodes with unique ids, a title and an https source")
+    func decodes() throws {
+        let boxes = try catalog.boxSets().boxes
+        #expect(boxes.count > 80)
+        #expect(Set(boxes.map(\.id)).count == boxes.count)
+        for box in boxes {
+            #expect(!box.title.isEmpty && !box.subtitle.isEmpty && box.subtitle.count <= 48, "\(box.id)")
+            #expect(URL(string: box.sourceURL)?.scheme == "https", "\(box.id)")
+            if !box.contentsConfirmed { #expect(box.units.isEmpty, "\(box.id) lists units it can't confirm") }
+        }
+    }
+
+    @Test("Key products are listed")
+    func keyProducts() throws {
+        let ids = Set(try catalog.boxSets().boxes.map(\.id))
+        for id in ["beginner-box-2e", "clan-invasion-box", "fp-is-command", "fp-clan-command", "fp-comstar-battle",
+                   "fp-merc-wolfs-dragoons-assault-star", "fp-legendary-1", "mappack-deserts", "mappack-tukayyid"] {
+            #expect(ids.contains(id), id)
+        }
+    }
+
+    @Test("Every mini in a new product maps to a card library face by chassis")
+    func minisHaveFaces() throws {
+        let lib = CardLibrary(try catalog.cardLibrary())
+        let chassis = Set(lib.faces.map { UnitChassis.key($0.chassis) })
+        for box in try catalog.boxSets().boxes where !legacy.contains(box.id) {
+            for unit in box.units {
+                #expect(chassis.contains(UnitChassis.key(unit)), "\(box.id): \(unit)")
+            }
+        }
+    }
+
+    @Test("New faces are unchecked and carry no stats")
+    func newFacesUnchecked() throws {
+        for face in try catalog.cardLibrary().cards where face.printedCard.hasPrefix("fp-") {
+            #expect(!face.isChecked && face.pv == nil && face.armor == nil && face.mv == nil, face.id)
+        }
+    }
+
+    @Test("Map packs list maps, every sheet size is stated or marked unconfirmed, and owning one yields its maps")
+    func mapPacks() throws {
+        let boxes = try catalog.boxSets().boxes
+        let packs = boxes.filter(\.isMapPack)
+        #expect(packs.count == 8)
+        for pack in packs {
+            #expect(pack.units.isEmpty && pack.miniCount == 0, pack.id)
+            #expect(!(pack.maps ?? []).isEmpty, pack.id)
+            if pack.sizeUnconfirmed == true {
+                #expect(pack.sheetInches == nil, pack.id)
+            } else {
+                let size = try #require(pack.sheetInches, "\(pack.id) needs a sheet size")
+                #expect(size.count == 2 && size.allSatisfy { (10...40).contains($0) }, pack.id)
+            }
+        }
+        for box in boxes where box.maps != nil && box.sheetInches != nil {
+            #expect(box.sheetInches?.count == 2, box.id)
+        }
+        let deserts = try #require(packs.first { $0.id == "mappack-deserts" })
+        let owned = CollectionMath.ownedMaps(OwnedCollection(boxes: [deserts.id: 1]), boxes: boxes)
+        #expect(owned.map(\.name) == deserts.maps)
+    }
+
+    @Test("Owning a ForcePack puts its minis in the Force tab group")
+    func forcePackGroup() throws {
+        let boxes = try catalog.boxSets().boxes
+        let groups = CollectionMath.groups(OwnedCollection(boxes: ["fp-clan-command": 1]), boxes: boxes)
+        #expect(groups.first?.units.map(\.name) == ["Dire Wolf", "Mist Lynx", "Shadow Cat", "Stormcrow", "Summoner"])
+    }
+}

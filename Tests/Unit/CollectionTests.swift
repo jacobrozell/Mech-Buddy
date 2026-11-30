@@ -58,10 +58,10 @@ struct BoxSetsContentTests {
         #expect(maps["alpha-strike-box"]?.isEmpty == true)
     }
 
-    @Test("Five boxes with unique ids, in catalog order")
+    @Test("The five original boxes lead the catalog; every id is unique")
     func ids() throws {
         let boxes = try catalog.boxSets().boxes
-        #expect(boxes.map(\.id) == ["agoac", "alpha-strike-box", "starter-box", "core-box", "mercenaries-box"])
+        #expect(Array(boxes.map(\.id).prefix(5)) == ["agoac", "alpha-strike-box", "starter-box", "core-box", "mercenaries-box"])
         #expect(Set(boxes.map(\.id)).count == boxes.count)
     }
 
@@ -70,7 +70,7 @@ struct BoxSetsContentTests {
         for box in try catalog.boxSets().boxes where box.contentsConfirmed {
             #expect(box.units.count == box.miniCount, "\(box.id)")
             // Mercenaries has two Galleons and two Maxims; every other box lists each mini once.
-            if box.id != "mercenaries-box" {
+            if box.id != "mercenaries-box" && box.id != "fp-urbanmech-lance" {
                 #expect(Set(box.units).count == box.units.count, "\(box.id) lists a unit twice")
             }
         }

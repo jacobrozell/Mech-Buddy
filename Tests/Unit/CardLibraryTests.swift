@@ -12,10 +12,10 @@ struct CardLibraryTests {
 
     private func library() throws -> CardLibrary { CardLibrary(try catalog.cardLibrary()) }
 
-    @Test("Forty faces, 21 checked, 19 left for the owner")
+    @Test("The 40 box faces keep 21 checked; ForcePack faces are all unchecked")
     func counts() throws {
         let lib = try library()
-        #expect(lib.faces.count == 40)
+        #expect(lib.faces.count == 243)
         #expect(lib.checkedFaces.count == 21)
         #expect(lib.faces(box: "alpha-strike-box").count == 26)
         #expect(lib.faces(box: "agoac").count == 14)
