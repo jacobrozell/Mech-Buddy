@@ -127,7 +127,7 @@ struct UnitRowCard: View {
     }
 
     var body: some View {
-        TMCard(edgeColor: TMColor.side(unit.side), isRaised: isActiveSide, isCompact: true) {
+        TMCard(edgeColor: TMColor.side(unit.side), isRaised: isActiveSide, isCompact: true, isTight: isNarrow && !isLarge) {
             VStack(alignment: .leading, spacing: TMSpace.xs) {
                 if isLarge {
                     largeLayout
@@ -178,7 +178,7 @@ struct UnitRowCard: View {
                         Spacer(minLength: 0)
                         if onShoot == nil { chevron }
                     }
-                    .frame(minHeight: 30)
+                    .frame(minHeight: onShoot == nil ? 22 : 30)
                 }
                 if let onShoot {
                     shootButton(onShoot)
