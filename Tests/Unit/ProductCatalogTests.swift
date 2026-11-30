@@ -6,7 +6,7 @@ import MechBuddyData
 @Suite("Products catalog")
 struct ProductCatalogTests {
     private var catalog: BundleContentCatalogRepository {
-        BundleContentCatalogRepository(bundle: Bundle(for: CollectionBundleToken.self))
+        BundleContentCatalogRepository(bundle: Bundle(for: ProductBundleToken.self))
     }
 
     private var legacy: Set<String> { ["agoac", "alpha-strike-box", "starter-box", "core-box", "mercenaries-box"] }
@@ -28,7 +28,7 @@ struct ProductCatalogTests {
         let ids = Set(try catalog.boxSets().boxes.map(\.id))
         for id in ["beginner-box-2e", "clan-invasion-box", "fp-is-command", "fp-clan-command", "fp-comstar-battle",
                    "fp-merc-wolfs-dragoons-assault-star", "fp-legendary-1", "mappack-deserts", "mappack-tukayyid"] {
-            #expect(ids.contains(id), id)
+            #expect(ids.contains(id), "\(id)")
         }
     }
 
@@ -46,7 +46,7 @@ struct ProductCatalogTests {
     @Test("New faces are unchecked and carry no stats")
     func newFacesUnchecked() throws {
         for face in try catalog.cardLibrary().cards where face.printedCard.hasPrefix("fp-") {
-            #expect(!face.isChecked && face.pv == nil && face.armor == nil && face.mv == nil, face.id)
+            #expect(!face.isChecked && face.pv == nil && face.armor == nil && face.mv == nil, "\(face.id)")
         }
     }
 
@@ -56,17 +56,17 @@ struct ProductCatalogTests {
         let packs = boxes.filter(\.isMapPack)
         #expect(packs.count == 8)
         for pack in packs {
-            #expect(pack.units.isEmpty && pack.miniCount == 0, pack.id)
-            #expect(!(pack.maps ?? []).isEmpty, pack.id)
+            #expect(pack.units.isEmpty && pack.miniCount == 0, "\(pack.id)")
+            #expect(!(pack.maps ?? []).isEmpty, "\(pack.id)")
             if pack.sizeUnconfirmed == true {
-                #expect(pack.sheetInches == nil, pack.id)
+                #expect(pack.sheetInches == nil, "\(pack.id)")
             } else {
                 let size = try #require(pack.sheetInches, "\(pack.id) needs a sheet size")
-                #expect(size.count == 2 && size.allSatisfy { (10...40).contains($0) }, pack.id)
+                #expect(size.count == 2 && size.allSatisfy { (10...40).contains($0) }, "\(pack.id)")
             }
         }
         for box in boxes where box.maps != nil && box.sheetInches != nil {
-            #expect(box.sheetInches?.count == 2, box.id)
+            #expect(box.sheetInches?.count == 2, "\(box.id)")
         }
         let deserts = try #require(packs.first { $0.id == "mappack-deserts" })
         let owned = CollectionMath.ownedMaps(OwnedCollection(boxes: [deserts.id: 1]), boxes: boxes)
@@ -80,3 +80,4 @@ struct ProductCatalogTests {
         #expect(groups.first?.units.map(\.name) == ["Dire Wolf", "Mist Lynx", "Shadow Cat", "Stormcrow", "Summoner"])
     }
 }
+private final class ProductBundleToken {}
