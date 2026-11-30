@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import MechBuddyData
+import MechBuddyDomain
 
 /// Products catalog: ForcePacks, boxes and map packs in as-box-sets.json, with their card faces.
 @Suite("Products catalog")
@@ -81,3 +82,54 @@ struct ProductCatalogTests {
     }
 }
 private final class ProductBundleToken {}
+
+@Suite("Product sections and optional Size")
+struct ProductSectionTests {
+    private var catalog: BundleContentCatalogRepository {
+        BundleContentCatalogRepository(bundle: Bundle(for: ProductBundleToken.self))
+    }
+
+    @Test("Every product lands in a section; owned products lead their section; search filters")
+    func sections() throws {
+        let boxes = try catalog.boxSets().boxes
+        let all = ProductSection.sections(boxes, owned: .empty)
+        #expect(all.flatMap(\.boxes).count == boxes.count)
+        #expect(all.map(\.section).contains(.mapPacks) && all.map(\.section).contains(.battlefieldSupport))
+        let owned = OwnedCollection(boxes: ["fp-clan-support": 1])
+        let clan = try #require(ProductSection.sections(boxes, owned: owned).first { $0.section == .clan })
+        #expect(clan.boxes.first?.id == "fp-clan-support")
+        let found = ProductSection.sections(boxes, owned: .empty, query: "dire wolf").flatMap(\.boxes).map(\.id)
+        #expect(found.contains("fp-clan-command") && !found.contains("fp-is-command"))
+    }
+
+    @Test("Onboarding starters exist in the catalog")
+    func starters() throws {
+        let ids = Set(try catalog.boxSets().boxes.map(\.id))
+        for id in ["agoac", "alpha-strike-box", "beginner-box-2e", "clan-invasion-box"] { #expect(ids.contains(id), "\(id)") }
+    }
+
+    @Test("Unchecked faces have no Size; checked faces always have one")
+    func sizes() throws {
+        let lib = try catalog.cardLibrary()
+        for face in lib.cards {
+            if face.isChecked { #expect((1...4).contains(face.sz ?? 0), "\(face.id)") }
+            if face.printedCard.hasPrefix("fp-") { #expect(face.sz == nil && face.sizeText == "Size ?", "\(face.id)") }
+        }
+    }
+
+    @Test("The hand-entry draft has no Size until one is picked")
+    func draftNeedsSize() {
+        var draft = UserCardDraft()
+        #expect(draft.size == nil)
+        #expect(draft.issue(for: .size) != nil)
+        draft.size = 2
+        #expect(draft.issue(for: .size) == nil)
+    }
+
+    @Test("A face saved without sz still decodes")
+    func decodesWithoutSize() throws {
+        let json = #"{"id":"x","name":"X","chassis":"X","printedCard":"p","boxes":[],"techBase":"clan"}"#
+        let face = try JSONDecoder().decode(CardFaceDTO.self, from: Data(json.utf8))
+        #expect(face.sz == nil)
+    }
+}

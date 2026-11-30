@@ -7,7 +7,7 @@ extension CardFaceDTO {
     /// A face built in code (user cards). Stats are all set.
     public init(
         id: String, name: String, chassis: String, printedCard: String, boxes: [String],
-        techBase: CardTechBase, sz: Int, pv: Int, mv: String, tmm: Int,
+        techBase: CardTechBase, sz: Int?, pv: Int, mv: String, tmm: Int,
         s: Int, m: Int, l: Int, minimalDamage: MinimalDamageBands = .none,
         ov: Int, armor: Int, structure: Int, abilities: String, checked: CardCheck?
     ) {
@@ -57,7 +57,8 @@ public struct UserCardDraft: Equatable, Sendable {
 
     public var name = ""
     public var pv = ""
-    public var size = 1
+    /// Nil until the player picks one; the form won't save without it.
+    public var size: Int?
     public var move = ""
     public var tmm = ""
     public var short = ""
@@ -113,7 +114,7 @@ public struct UserCardDraft: Equatable, Sendable {
         else if trimmed.count > Self.maxName { add(.name, "Keep the name under \(Self.maxName) characters.") }
 
         if Self.integer(pv, in: Self.pvRange) == nil { add(.pv, "PV is a whole number from 1 to 999.") }
-        if !(1...4).contains(size) { add(.size, "Size is 1 to 4.") }
+        if !(size.map { (1...4).contains($0) } ?? false) { add(.size, "Pick the Size, 1 to 4.") }
         if Self.normalizedMove(move) == nil { add(.move, "Move looks like 10\", 10\"j or 10\"/6\"j.") }
         if Self.integer(tmm, in: Self.tmmRange) == nil { add(.tmm, "TMM is a whole number from 0 to 8.") }
         for (field, text, label) in [(Field.short, short, "Short"), (.medium, medium, "Medium"), (.long, long, "Long")]
@@ -137,6 +138,7 @@ public struct UserCardDraft: Equatable, Sendable {
               let tmm = Self.integer(tmm, in: Self.tmmRange),
               let s = Self.damage(short), let m = Self.damage(medium), let l = Self.damage(long),
               let ov = Self.integer(overheat, in: Self.overheatRange),
+              let size,
               let armor = Self.integer(armor, in: Self.armorRange),
               let structure = Self.integer(structure, in: Self.structureRange)
         else { return nil }

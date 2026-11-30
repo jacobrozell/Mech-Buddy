@@ -10,6 +10,15 @@ struct OnboardingBoxesStep: View {
     var boxes: [BoxSetDTO]
     @Binding var collection: OwnedCollection
     @Binding var noneYet: Bool
+    /// "Something else": owns products that aren't starters. Counts as answered; they're added from the Force tab.
+    @State private var somethingElse = false
+
+    /// Starter products only. The whole catalog lives on the Force tab's collection screen.
+    static let starterIDs = ["agoac", "alpha-strike-box", "beginner-box-2e", "clan-invasion-box"]
+
+    private var starters: [BoxSetDTO] {
+        Self.starterIDs.compactMap { id in boxes.first { $0.id == id } }
+    }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -28,7 +37,7 @@ struct OnboardingBoxesStep: View {
             OnboardingHeader(
                 heroSymbol: "square.stack.3d.up.fill",
                 title: "Which boxes do you own?",
-                subtitle: "Pick every box on your shelf. Each mission will then say which minis you have."
+                subtitle: "Pick any starter box you have. Each mission will then say which minis you have. Add anything else any time from the Force tab."
             )
             if boxes.isEmpty {
                 Text("The box list didn’t load. Pick None yet, or add your ’Mechs on the next screen.")
@@ -37,7 +46,7 @@ struct OnboardingBoxesStep: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             LazyVGrid(columns: columns, alignment: .leading, spacing: TMSpace.md) {
-                ForEach(boxes) { box in
+                ForEach(starters) { box in
                     ChoiceTile(
                         title: box.title,
                         detail: box.subtitle,
@@ -56,6 +65,14 @@ struct OnboardingBoxesStep: View {
                     }
                 }
                 ChoiceTile(
+                    title: "Something else",
+                    detail: "ForcePacks, map packs and more. Add them from the Force tab.",
+                    systemImage: "ellipsis.circle",
+                    isSelected: somethingElse,
+                    accessibilityIdentifier: "onboarding.box.other",
+                    action: pickElse
+                )
+                ChoiceTile(
                     title: "None yet",
                     detail: "Coins or any minis work for your first game.",
                     systemImage: "circle.dashed",
@@ -72,14 +89,23 @@ struct OnboardingBoxesStep: View {
 
     private func toggle(_ box: BoxSetDTO) {
         collection.toggleBox(box.id)
-        if !collection.boxes.isEmpty {
-            noneYet = false
-        }
+        syncAnswered()
+    }
+
+    private func pickElse() {
+        somethingElse.toggle()
+        syncAnswered()
+    }
+
+    /// Any starter box or "Something else" answers the question; picking boxes clears "None yet".
+    private func syncAnswered() {
+        noneYet = collection.boxes.isEmpty && somethingElse
     }
 
     private func pickNone() {
         noneYet.toggle()
         if noneYet {
+            somethingElse = false
             for id in collection.boxes.keys {
                 collection.setCopies(0, ofBox: id)
             }

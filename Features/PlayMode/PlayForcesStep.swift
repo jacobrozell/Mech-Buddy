@@ -537,8 +537,8 @@ struct PlayUnitPickerSheet: View {
             HStack(spacing: TMSpace.md) {
                 VStack(alignment: .leading, spacing: TMSpace.xxs) {
                     Text(face.name).font(TMFont.body)
-                    Text(pick.map { "Size \(face.sz) · \(face.mv ?? "—") · \($0.adjustedPV) PV at Skill \($0.skill)\(face.isUserCard ? " · Your numbers" : "")" }
-                        ?? "Size \(face.sz) · numbers not checked yet · enter numbers from your card")
+                    Text(pick.map { "\(face.sizeText) · \(face.mv ?? "—") · \($0.adjustedPV) PV at Skill \($0.skill)\(face.isUserCard ? " · Your numbers" : "")" }
+                        ?? "\(face.sizeText) · numbers not checked yet · enter numbers from your card")
                         .font(TMFont.detail)
                         .foregroundStyle(.secondary)
                 }

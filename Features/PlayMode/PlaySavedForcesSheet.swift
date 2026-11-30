@@ -151,7 +151,7 @@ struct PlaySavedForcesSheet: View {
     private func cardRow(_ face: CardFaceDTO) -> some View {
         VStack(alignment: .leading, spacing: TMSpace.xxs) {
             Text(face.name).font(TMFont.body)
-            Text("Size \(face.sz) · \(face.mv ?? "—") · \(face.pv ?? 0) PV · Your numbers")
+            Text("\(face.sizeText) · \(face.mv ?? "—") · \(face.pv ?? 0) PV · Your numbers")
                 .font(TMFont.detail)
                 .foregroundStyle(.secondary)
         }

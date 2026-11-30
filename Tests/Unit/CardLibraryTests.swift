@@ -26,7 +26,7 @@ struct CardLibraryTests {
         let faces = try library().faces
         #expect(Set(faces.map(\.id)).count == faces.count)
         for f in faces {
-            #expect(!f.name.isEmpty && !f.chassis.isEmpty && (1...4).contains(f.sz), "\(f.id)")
+            #expect(!f.name.isEmpty && !f.chassis.isEmpty && (f.sz == nil || (1...4).contains(f.sz ?? 0)), "\(f.id)")
         }
     }
 

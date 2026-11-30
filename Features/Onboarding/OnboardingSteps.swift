@@ -276,6 +276,17 @@ struct OnboardingFirstMissionStep: View {
             )
             missionCard
             gearSummary
+            Label {
+                Text("Add what you own any time from the Force tab.")
+                    .font(TMFont.detail)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "shippingbox")
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("onboarding.collectionPointer")
             if track == .classic {
                 Label {
                     Text("Classic is coming to Mech Buddy. Everything you learn here carries over. You’ll find it on Play.")

@@ -1,8 +1,10 @@
 # Products catalog: sources and unchecked faces
 
+Onboarding offers only the starter products (AGoAC, Alpha Strike Box, Beginner Box 2nd Edition, Clan Invasion) plus "Something else" and "None yet"; the full catalog is on the Force tab collection screen (sections, search, owned first). Card Size is nil on every new face.
+
 Added 2026-11-30 to `as-box-sets.json` (boxes, ForcePacks, map packs), `as-card-library.json` (faces) and `map-catalog.json` (`sheetInches`).
 
-Contents are chassis names only (no variants) from the ForcePack tables on <https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs> and the Sarna page of each box. Catalyst's store (store.catalystgamelabs.com) returned HTTP 429 to automated reads, so print status of each pack is **not confirmed** against the store. The Master Unit List was not read: every new face is `checked: null` with no stats, Size set to a placeholder 1, and no MUL id.
+Contents are chassis names only (no variants) from the ForcePack tables on <https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs> and the Sarna page of each box. Catalyst's store (store.catalystgamelabs.com) returned HTTP 429 to automated reads, so print status of each pack is **not confirmed** against the store. The Master Unit List was not read: every new face is `checked: null` with no stats, Size left empty (nil), and no MUL id.
 
 Not added / not confirmed: Clan Battle Star (no source found), Beginner Box 1st Edition (Griffin, Wolverine; superseded), Beginner Box 40th Anniversary and the 2026 ilClan Starter Box (contents not read), Alpha Strike / Commander's Edition map sets and MapPack Alpine, Lowlands, Hills/Ruins (no such products found), BattleMat map packs other than the Grassland Collection size, Aces: Scouring Sands, the Clan Invasion Elemental bonus points. Variants in the Sarna tables (record-sheet variants) are not the printed minis, so they were left out.
 
