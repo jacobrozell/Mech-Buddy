@@ -19,6 +19,8 @@ struct MissionBrief: View {
     var prominent: Bool = true
     var hasGameInProgress: Bool = false
     var onPlay: (() -> Void)?
+    /// False when the caller pins the play button itself (the landscape mission sheet).
+    var showsPlayInline: Bool = true
     var links: [Link] = []
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -86,7 +88,7 @@ struct MissionBrief: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let onPlay, stop.state != .locked {
+            if showsPlayInline, let onPlay, stop.state != .locked {
                 playButton(onPlay)
             }
             if !links.isEmpty {
@@ -215,7 +217,7 @@ struct MissionBrief: View {
     }
 
     @ViewBuilder
-    private func playButton(_ action: @escaping () -> Void) -> some View {
+    func playButton(_ action: @escaping () -> Void) -> some View {
         if prominent && !hasGameInProgress {
             PrimaryActionButton(
                 title: playTitle,
@@ -291,24 +293,59 @@ struct MissionDetailSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// Landscape (compact height): icon beside the title, Play pinned at the bottom.
+    private var isLandscape: Bool { verticalSizeClass == .compact }
+
+    private var play: (() -> Void)? {
+        guard mission != nil, stop.state != .locked else { return nil }
+        return {
+            dismiss()
+            onPlay()
+        }
+    }
+
+    private var brief: MissionBrief {
+        MissionBrief(
+            stop: stop,
+            mission: mission,
+            showsDetails: true,
+            hasGameInProgress: hasGameInProgress,
+            onPlay: mission == nil ? nil : {
+                dismiss()
+                onPlay()
+            },
+            showsPlayInline: !isLandscape
+        )
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: TMSpace.lg) {
-                    MissionNode(stop: stop)
-                        .accessibilityHidden(true)
-                    MissionBrief(
-                        stop: stop,
-                        mission: mission,
-                        showsDetails: true,
-                        hasGameInProgress: hasGameInProgress,
-                        onPlay: mission == nil ? nil : {
-                            dismiss()
-                            onPlay()
-                        }
-                    )
+                if isLandscape {
+                    HStack(alignment: .top, spacing: TMSpace.lg) {
+                        MissionNode(stop: stop, isCompact: true)
+                            .accessibilityHidden(true)
+                        brief
+                    }
+                    .padding(TMSpace.lg)
+                } else {
+                    VStack(spacing: TMSpace.lg) {
+                        MissionNode(stop: stop)
+                            .accessibilityHidden(true)
+                        brief
+                    }
+                    .padding(TMSpace.lg)
                 }
-                .padding(TMSpace.lg)
+            }
+            .safeAreaInset(edge: .bottom) {
+                if isLandscape, let play {
+                    brief.playButton(play)
+                        .padding(.horizontal, TMSpace.lg)
+                        .padding(.vertical, TMSpace.xs)
+                        .background(Color(.systemBackground).ignoresSafeArea(edges: .bottom))
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

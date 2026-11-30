@@ -280,3 +280,14 @@ struct PlayBuildingsFormationsTests {
         #expect(s.boxRules == nil)
     }
 }
+
+@Suite("Play pickup: compact picker filter summary")
+struct PlayPickerFilterSummaryTests {
+    @Test("No filter shows no summary; each filter is named")
+    func summary() {
+        #expect(PlayPicker.filterSummary(size: nil, techBase: nil) == nil)
+        #expect(PlayPicker.filterSummary(size: 2, techBase: nil) == "Size 2")
+        #expect(PlayPicker.filterSummary(size: nil, techBase: .clan) == "Clan")
+        #expect(PlayPicker.filterSummary(size: 3, techBase: .innerSphere) == "Size 3 · Inner Sphere")
+    }
+}

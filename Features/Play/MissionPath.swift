@@ -243,11 +243,13 @@ struct MissionPathView<UpNext: View>: View {
 /// A raised round button: coloured face over a darker lip, like a pressable token.
 struct MissionNode: View {
     var stop: MissionStop
+    /// Landscape sheet: a small icon beside the title instead of a hero above it.
+    var isCompact: Bool = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulse = false
 
-    private var diameter: CGFloat { stop.state == .next ? 84 : 70 }
+    private var diameter: CGFloat { isCompact ? 48 : (stop.state == .next ? 84 : 70) }
     private static let lip: CGFloat = 6
 
     var body: some View {
