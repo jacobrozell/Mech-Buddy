@@ -60,3 +60,21 @@ struct BattleStageLayoutTests {
         #expect(BattleStageLayout.toolColumnWidth(idiom: .pad) > BattleStageLayout.toolColumnWidth(idiom: .phone))
     }
 }
+
+@Suite("Movement tile columns")
+struct MovementTileColumnsTests {
+    @Test("Phone landscape uses two columns (the step sits in a ~300 pt column), never four")
+    func phoneLandscape() {
+        #expect(MovementStep.tileColumnCount(isAccessibilitySize: false, isRegularWidth: false, isCompactHeight: true) == 2)
+        // Large phones are regular width in landscape but still have the narrow column.
+        #expect(MovementStep.tileColumnCount(isAccessibilitySize: false, isRegularWidth: true, isCompactHeight: true) == 2)
+    }
+
+    @Test("Portrait phone stays two across, iPad four, accessibility sizes one")
+    func others() {
+        #expect(MovementStep.tileColumnCount(isAccessibilitySize: false, isRegularWidth: false, isCompactHeight: false) == 2)
+        #expect(MovementStep.tileColumnCount(isAccessibilitySize: false, isRegularWidth: true, isCompactHeight: false) == 4)
+        #expect(MovementStep.tileColumnCount(isAccessibilitySize: true, isRegularWidth: false, isCompactHeight: true) == 1)
+        #expect(MovementStep.tileColumnCount(isAccessibilitySize: true, isRegularWidth: true, isCompactHeight: false) == 1)
+    }
+}

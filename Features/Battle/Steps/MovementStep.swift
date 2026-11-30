@@ -202,16 +202,22 @@ struct MovementStep: View {
         .accessibilityHint("Opens \(unit.name) to record that it left the table")
     }
 
+    /// Move tiles across: one at accessibility sizes, four only where the step has the full width (iPad), otherwise two.
+    /// Phone landscape puts the step in a ~300 pt column, where four across crushed the labels to one character a line.
+    static func tileColumnCount(isAccessibilitySize: Bool, isRegularWidth: Bool, isCompactHeight: Bool) -> Int {
+        if isAccessibilitySize { return 1 }
+        if isRegularWidth && !isCompactHeight { return 4 }
+        return 2
+    }
+
     private var columns: [GridItem] {
-        if dynamicTypeSize.isAccessibilitySize {
-            return [GridItem(.flexible())]
-        }
-        // iPad: all four move tiles in one row. Phone landscape: the step sits in a 300 pt column, so two across
-        // (four across crushed the labels into one-character-wide strips).
-        if sizeClass == .regular && verticalSizeClass != .compact {
-            return Array(repeating: GridItem(.flexible(), spacing: TMSpace.sm), count: 4)
-        }
-        return [GridItem(.flexible(), spacing: TMSpace.sm), GridItem(.flexible(), spacing: TMSpace.sm)]
+        let count = Self.tileColumnCount(
+            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+            isRegularWidth: sizeClass == .regular,
+            isCompactHeight: verticalSizeClass == .compact
+        )
+        // A minimum width keeps labels from wrapping a character at a time.
+        return Array(repeating: GridItem(.flexible(minimum: count == 1 ? 0 : 110), spacing: TMSpace.sm), count: count)
     }
 
     private func moveTile(mode: MovementMode, unit: MatchUnitState, move: PrintedMove?) -> some View {
