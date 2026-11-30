@@ -9,20 +9,45 @@ struct OnboardingWelcomeStep: View {
     /// Screens after this one, previewed as a short roadmap.
     var upcoming: [OnboardingStep]
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// Phone landscape: the intro on the left and the roadmap on the right, so the roadmap isn't pushed below the fold.
+    private var twoColumns: Bool {
+        verticalSizeClass == .compact && !dynamicTypeSize.isAccessibilitySize
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: TMSpace.xl) {
-            OnboardingHeader(
-                heroSymbol: "dice.fill",
-                title: "Learn BattleTech at your table",
-                subtitle: "You move the miniatures. Mech Buddy tells you whose turn it is, does the shooting math, and tracks damage."
-            )
-            VStack(alignment: .leading, spacing: TMSpace.md) {
-                ForEach(Array(upcoming.enumerated()), id: \.element) { offset, step in
-                    roadmapRow(number: offset + 1, step: step)
+        Group {
+            if twoColumns {
+                HStack(alignment: .center, spacing: TMSpace.xl) {
+                    header
+                    roadmap
+                }
+            } else {
+                VStack(alignment: .leading, spacing: TMSpace.xl) {
+                    header
+                    roadmap
                 }
             }
         }
         .accessibilityIdentifier("onboarding.step.welcome")
+    }
+
+    private var header: some View {
+        OnboardingHeader(
+            heroSymbol: "dice.fill",
+            title: "Learn BattleTech at your table",
+            subtitle: "You move the miniatures. Mech Buddy tells you whose turn it is, does the shooting math, and tracks damage."
+        )
+    }
+
+    private var roadmap: some View {
+        VStack(alignment: .leading, spacing: TMSpace.md) {
+            ForEach(Array(upcoming.enumerated()), id: \.element) { offset, step in
+                roadmapRow(number: offset + 1, step: step)
+            }
+        }
     }
 
     private func roadmapRow(number: Int, step: OnboardingStep) -> some View {

@@ -9,7 +9,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$out"
 "$here/scripts/landscape-shots-watch.sh" "$udid" "$out" & watcher=$!
 trap 'kill $watcher 2>/dev/null' EXIT
-TEST_RUNNER_LANDSCAPE_DIR="$out" xcodebuild -project "$here/MechBuddy.xcodeproj" -scheme MechBuddyCI \
+TEST_RUNNER_LANDSCAPE_DIR="$out" xcodebuild -project "$here/MechBuddy.xcodeproj" -scheme "${SCHEME:-MechBuddyUI}" \
   -destination "id=$udid" -derivedDataPath "$dd" test \
   -only-testing:"MechBuddyUITests/LandscapeScreenshotUITests/$name" 2>&1 | grep -E "Test Case|error:|TEST (SUCCEEDED|FAILED)" | tail -15
 echo "misses:"; cat "$out/misses.txt" 2>/dev/null
