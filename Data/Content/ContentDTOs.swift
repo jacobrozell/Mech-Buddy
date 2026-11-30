@@ -399,6 +399,8 @@ public struct MapCatalogDTO: Codable, Sendable, ContentSchemaVersioned {
         public var name: String
         public var year: Int?
         public var maps: [String]
+        /// Sheet width and height in inches, when the source states them.
+        public var sheetInches: [Int]?
     }
 
     public var schemaVersion: Int
@@ -447,6 +449,12 @@ public struct BoxSetDTO: Codable, Sendable, Identifiable, Equatable {
     public var maps: [String]?
     /// Map sheets in the box (a double-sided sheet counts once), shown when `maps` is unknown.
     public var mapSheets: Int?
+    /// Sheet width and height in inches, for map packs and boxes whose source states it.
+    public var sheetInches: [Int]?
+    /// True when a map product's sheet size isn't stated by any source read.
+    public var sizeUnconfirmed: Bool?
+    /// A product that is only paper maps (a map pack), not a box of minis.
+    public var isMapPack: Bool { id.hasPrefix("mappack-") }
 
     public init(
         id: String, title: String, subtitle: String, game: Game, miniCount: Int,

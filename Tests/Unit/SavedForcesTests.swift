@@ -142,7 +142,7 @@ struct SavedForcesTests {
     @Test("Each field is validated; 0* means minimal damage")
     func validation() throws {
         var draft = UserCardDraft()
-        #expect(Set(draft.issues().map(\.field)) == [.name, .pv, .move, .tmm, .short, .medium, .long, .armor, .structure])
+        #expect(Set(draft.issues().map(\.field)) == [.name, .pv, .size, .move, .tmm, .short, .medium, .long, .armor, .structure])
 
         draft = Self.draft()
         #expect(draft.issues().isEmpty)

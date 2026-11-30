@@ -29,7 +29,7 @@ struct ForceCollectionSection: View {
                 let groups = CollectionMath.groups(collection, boxes: boxes)
                 if groups.isEmpty {
                     TMCard {
-                        Text("No minis yet. Coins or any minis work as stand-ins. Add boxes or ’Mechs when you get them.")
+                        Text("No minis yet. Coins or any minis work as stand-ins. Add what you own any time from the Force tab: tap Edit.")
                             .font(TMFont.detail)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -186,11 +186,15 @@ struct CollectionEditSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: OwnedCollection
+    @State private var search = ""
+    /// What was owned when the sheet opened, so rows don't jump while you tap the steppers.
+    private let initialOwned: OwnedCollection
 
     init(boxes: [BoxSetDTO], initial: OwnedCollection?, onSave: @escaping (OwnedCollection) -> Void) {
         self.boxes = boxes
         self.onSave = onSave
         _draft = State(initialValue: initial ?? .empty)
+        initialOwned = initial ?? .empty
     }
 
     private var owned: [BoxSetDTO] { boxes.filter { draft.owns(box: $0.id) } }
@@ -202,14 +206,19 @@ struct CollectionEditSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    ForEach(boxes) { box in
-                        boxRow(box)
+                ForEach(ProductSection.sections(boxes, owned: initialOwned, query: search), id: \.section) { group in
+                    Section {
+                        ForEach(group.boxes) { box in
+                            boxRow(box)
+                        }
+                    } header: {
+                        Text(group.section.title)
+                    } footer: {
+                        if group.section == .boxSets {
+                            Text("Set how many of each you own. Yours show first.")
+                        }
                     }
-                } header: {
-                    Text("Boxes")
-                } footer: {
-                    Text("Set how many of each box you own.")
+                    .accessibilityIdentifier("force.collection.section.\(group.section.rawValue)")
                 }
                 ForEach(owned) { box in
                     Section {
@@ -257,6 +266,7 @@ struct CollectionEditSheet: View {
             }
             .navigationTitle("Your collection")
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search products and ’Mechs")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

@@ -23,7 +23,8 @@ struct PlayCardEntrySheet: View {
                 Section {
                     field("Name", "e.g. Raven RVN-3L", $draft.name, .name, keyboard: .default)
                     Picker("Size", selection: $draft.size) {
-                        ForEach(1...4, id: \.self) { Text("Size \($0)").tag($0) }
+                        Text("Pick Size").tag(Int?.none)
+                        ForEach(1...4, id: \.self) { Text("Size \($0)").tag(Int?.some($0)) }
                     }
                     .accessibilityIdentifier("as.card.entry.size")
                     Picker("Tech", selection: $draft.isClan) {

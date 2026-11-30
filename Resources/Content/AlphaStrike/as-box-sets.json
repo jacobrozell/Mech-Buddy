@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.0.0",
-  "sourceNote": "Box contents for the 'which boxes do you own' question. Map names from sarna.net/wiki/Mapsheet; A Game of Armored Combat's four are the map names its rulebook scenarios use (two double-sided sheets, pp. 45-48). mapSheets alone means the store lists the sheets but not their names. Unit names only: card numbers come from the Master Unit List, never from this file. A box with contentsConfirmed false ships no units; the player adds them by hand. Mercenaries Box Set contents (8 BattleMechs, 4 vehicles, 12 minis; map names) are from the Contents section of sarna.net/wiki/BattleTech:_Mercenaries, which matches retailer listings of the same box; no variant codes are listed, so names are chassis only. The vehicles appear twice each. Alpha Strike Box Set (owner's box, checked against sarna.net/wiki/Alpha_Strike_Boxed_Set#Contents, 2026-11-26): no mapsheets. It ships 13 minis, 13 double-sided Alpha Strike cards (two variants each: WSP-3W/5A, LCT-3M/7V, BJ-3/5, PXH-3K/4M, TR1/TR5, ARC-5R/7C, WHM-6R/8R, AS7-S/S4, Fire Moth D/G, Pouncer Prime/T, Nova Prime/T, Timber Wolf Prime/T, Warhawk C/T), 13 pilot cards, 25 Battlefield Support cards, 9 small and 6 medium fold-up buildings, 2 punchboards of trees and counters, and 2 dice.",
+  "contentVersion": "1.1.0",
+  "sourceNote": "Box contents for the 'which boxes do you own' question. Map names from sarna.net/wiki/Mapsheet; A Game of Armored Combat's four are the map names its rulebook scenarios use (two double-sided sheets, pp. 45-48). mapSheets alone means the store lists the sheets but not their names. Unit names only: card numbers come from the Master Unit List, never from this file. A box with contentsConfirmed false ships no units; the player adds them by hand. Mercenaries Box Set contents (8 BattleMechs, 4 vehicles, 12 minis; map names) are from the Contents section of sarna.net/wiki/BattleTech:_Mercenaries, which matches retailer listings of the same box; no variant codes are listed, so names are chassis only. The vehicles appear twice each. Alpha Strike Box Set (owner's box, checked against sarna.net/wiki/Alpha_Strike_Boxed_Set#Contents, 2026-11-26): no mapsheets. It ships 13 minis, 13 double-sided Alpha Strike cards (two variants each: WSP-3W/5A, LCT-3M/7V, BJ-3/5, PXH-3K/4M, TR1/TR5, ARC-5R/7C, WHM-6R/8R, AS7-S/S4, Fire Moth D/G, Pouncer Prime/T, Nova Prime/T, Timber Wolf Prime/T, Warhawk C/T), 13 pilot cards, 25 Battlefield Support cards, 9 small and 6 medium fold-up buildings, 2 punchboards of trees and counters, and 2 dice. Products catalog added 2026-11-30 (see docs/content/products-sources.md): contents are chassis names only, from the ForcePack/box tables on sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs and the box's Sarna page (Beginner Box 2nd Edition, Clan Invasion); variants aren't listed. A pack with contentsConfirmed false has no confirmed list (units empty; add them by hand). Map packs (ids mappack-*) are paper map products with no minis; names come from map-catalog.json, sheetInches from Sarna's Mapsheet page (sizeUnconfirmed true where it states none). The Clan Invasion Elemental Battle Armor bonus points and the Beginner Box 1st Edition (Griffin and Wolverine) are not listed. Clan Battle Star, Clan Wolf Fighter Points, House Steiner Squadron and Bug 'Mech Company contents could not be confirmed.",
   "boxes": [
     {
       "id": "agoac",
@@ -129,6 +129,1301 @@
         "Lake Area"
       ],
       "mapSheets": 2
+    },
+    {
+      "id": "beginner-box-2e",
+      "title": "Beginner Box (2nd Edition)",
+      "subtitle": "Griffin and Vindicator",
+      "game": "classic",
+      "miniCount": 2,
+      "units": [
+        "Griffin",
+        "Vindicator"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/BattleTech_Beginner_Box,_Second_Edition",
+      "contentsConfirmed": true,
+      "maps": [
+        "Grasslands #1",
+        "Desert #1"
+      ],
+      "mapSheets": 1,
+      "sheetInches": [
+        18,
+        22
+      ]
+    },
+    {
+      "id": "clan-invasion-box",
+      "title": "Clan Invasion",
+      "subtitle": "Five Clan OmniMechs",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Executioner",
+        "Timber Wolf",
+        "Nova",
+        "Mongrel",
+        "Adder"
+      ],
+      "requires": [
+        "agoac"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/BattleTech:_Clan_Invasion",
+      "contentsConfirmed": true,
+      "maps": [
+        "Barren Lands #1",
+        "Barren Lands #2",
+        "Grasslands Hilltops #1",
+        "Grasslands Rolling Hills #2"
+      ],
+      "mapSheets": 2,
+      "sheetInches": [
+        18,
+        22
+      ]
+    },
+    {
+      "id": "fp-is-command",
+      "title": "Inner Sphere Command Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Archer",
+        "Marauder",
+        "Stinger",
+        "Valkyrie"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-battle",
+      "title": "Inner Sphere Battle Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Phoenix Hawk",
+        "Rifleman",
+        "Warhammer",
+        "Wasp"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-direct-fire",
+      "title": "Inner Sphere Direct Fire Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Atlas",
+        "Crusader",
+        "Marauder II",
+        "Orion"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-fire",
+      "title": "Inner Sphere Fire Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Longbow",
+        "Stalker",
+        "Trebuchet",
+        "Zeus"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-heavy-battle",
+      "title": "Inner Sphere Heavy Battle Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Axman",
+        "Bushwacker",
+        "Cataphract",
+        "NightStar"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-heavy",
+      "title": "Inner Sphere Heavy Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Banshee",
+        "Centurion",
+        "Grasshopper",
+        "Hatchetman"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-striker",
+      "title": "Inner Sphere Striker Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Blackjack",
+        "Jenner",
+        "Panther",
+        "Wolfhound"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-support",
+      "title": "Inner Sphere Support Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Cyclops",
+        "Dragon",
+        "Spider",
+        "Thug"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-urban",
+      "title": "Inner Sphere Urban Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Enforcer",
+        "Hunchback",
+        "Raven",
+        "Victor"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-recon",
+      "title": "Inner Sphere Recon Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Firestarter",
+        "Javelin",
+        "Ostscout",
+        "Spector"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-pursuit",
+      "title": "Inner Sphere Pursuit Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Cicada",
+        "Clint",
+        "Dervish",
+        "Hermes II"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-security",
+      "title": "Inner Sphere Security Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "JagerMech",
+        "Scorpion",
+        "Vulcan",
+        "Whitworth"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-assault",
+      "title": "Inner Sphere Assault Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Pillager",
+        "Goliath",
+        "Shogun",
+        "Hoplite"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-heavy-recon",
+      "title": "Inner Sphere Heavy Recon Lance",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Charger",
+        "Ostroc",
+        "Merlin",
+        "Assassin"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-is-battle-armor",
+      "title": "Inner Sphere Battle Armor Platoon",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": false
+    },
+    {
+      "id": "fp-clan-command",
+      "title": "Clan Command Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Dire Wolf",
+        "Mist Lynx",
+        "Shadow Cat",
+        "Stormcrow",
+        "Summoner"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-heavy-striker",
+      "title": "Clan Heavy Striker Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Gargoyle",
+        "Hellbringer",
+        "Ice Ferret",
+        "Mad Dog",
+        "Viper"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-ad-hoc",
+      "title": "Clan Ad Hoc Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Fire Falcon",
+        "Hellion",
+        "Howler",
+        "Kodiak",
+        "Pack Hunter"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-fire",
+      "title": "Clan Fire Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Cougar",
+        "Fire Moth",
+        "Kit Fox",
+        "Nova Cat",
+        "Warhawk"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-heavy-battle",
+      "title": "Clan Heavy Battle Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Crossbow",
+        "Ebon Jaguar",
+        "Huntsman",
+        "Kingfisher",
+        "Turkina"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-heavy",
+      "title": "Clan Heavy Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Behemoth",
+        "Hunchback IIC",
+        "Marauder IIC",
+        "Supernova",
+        "Warhammer IIC"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-striker",
+      "title": "Clan Striker Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Conjurer",
+        "Horned Owl",
+        "Incubus",
+        "Piranha",
+        "Vapor Eagle"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-support",
+      "title": "Clan Support Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Arctic Cheetah",
+        "Battle Cobra",
+        "Black Lanner",
+        "Linebacker",
+        "Night Gyr"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-cavalry",
+      "title": "Clan Cavalry Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 6,
+      "units": [
+        "Black Python",
+        "White Raven",
+        "Shadow Hawk IIC",
+        "Griffin IIC",
+        "Jenner IIC",
+        "Locust IIC"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-direct-fire",
+      "title": "Clan Direct Fire Star",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Bane",
+        "Highlander IIC",
+        "Phoenix Hawk IIC",
+        "Grizzly",
+        "Rifleman IIC"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-clan-elemental",
+      "title": "Clan Elemental Star",
+      "subtitle": "ForcePack (five Elemental points)",
+      "game": "both",
+      "miniCount": 5,
+      "units": [],
+      "sourceURL": "https://www.nobleknight.com/P/2147876198/Forcepack---Clan-Elemental-Star",
+      "contentsConfirmed": false
+    },
+    {
+      "id": "fp-comstar-battle",
+      "title": "ComStar Battle Level II",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 6,
+      "units": [
+        "Crab",
+        "Crockett",
+        "Flashman",
+        "Guillotine",
+        "Lancelot",
+        "Mongoose"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-comstar-command",
+      "title": "ComStar Command Level II",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 6,
+      "units": [
+        "Black Knight",
+        "Exterminator",
+        "Highlander",
+        "King Crab",
+        "Mercury",
+        "Sentinel"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-wolfs-dragoons-assault-star",
+      "title": "Wolf's Dragoons Assault Star",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Annihilator",
+        "Archer",
+        "Blackjack",
+        "Rifleman",
+        "Timber Wolf"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-eridani-light-horse-hunter",
+      "title": "Eridani Light Horse Hunter Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Sagittaire",
+        "Banshee",
+        "Cyclops",
+        "Thunderbolt"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-hansens-roughriders-battle",
+      "title": "Hansen's Roughriders Battle Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Penetrator",
+        "Atlas",
+        "Enforcer",
+        "Hatchetman"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-northwind-highlanders-command",
+      "title": "Northwind Highlanders Command Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Gunslinger",
+        "Highlander",
+        "Grasshopper",
+        "Warhammer"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-kell-hounds-striker",
+      "title": "Kell Hounds Striker Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Nightsky",
+        "Wolfhound",
+        "Griffin",
+        "Crusader"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-gray-death-legion-heavy-battle",
+      "title": "Gray Death Legion Heavy Battle Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Regent",
+        "Shadow Hawk",
+        "Gargoyle",
+        "Catapult"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-snords-irregulars-assault",
+      "title": "Snord's Irregulars Assault Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Spartan",
+        "Rifleman",
+        "Highlander",
+        "Guillotine"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-mccarrons-armored-cavalry-assault",
+      "title": "McCarron's Armored Cavalry Assault Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Starslayer",
+        "Awesome",
+        "Black Knight",
+        "Tian-Zong"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-black-remnant-command",
+      "title": "Black Remnant Command Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Blood Asp",
+        "Cyclops",
+        "Flashman",
+        "Dragon Fire"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-21st-centauri-lancers-command",
+      "title": "21st Centauri Lancers Command Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Shadow Cat",
+        "Shockwave",
+        "Stalker",
+        "Jade Hawk"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-illician-lancers-command",
+      "title": "Illician Lancers Command Lance",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Scarabus",
+        "Ostroc",
+        "Ostsol",
+        "Ostwar"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-merc-somerset-strikers",
+      "title": "Somerset Strikers",
+      "subtitle": "Mercenary ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Axman",
+        "Mauler",
+        "Bushwacker",
+        "Hatamoto-Chi",
+        "Wolfhound"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-sl-first-command",
+      "title": "First Star League Command Lance",
+      "subtitle": "Star League ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Atlas II",
+        "Phoenix Hawk",
+        "Thunder Hawk",
+        "Orion"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-sl-second-assault",
+      "title": "Second Star League Assault Lance",
+      "subtitle": "Star League ForcePack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Coolant Truck",
+        "Helios",
+        "Argus",
+        "Dire Wolf",
+        "Emperor"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-sl-third-strike",
+      "title": "Third Star League Strike Team",
+      "subtitle": "Star League ForcePack",
+      "game": "both",
+      "miniCount": 6,
+      "units": [
+        "Hammerhead",
+        "Havoc",
+        "Jackalope",
+        "Kintaro",
+        "Lament",
+        "J-27 Ordnance Transport"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-sl-third-battle",
+      "title": "Third Star League Battle Group",
+      "subtitle": "Star League ForcePack",
+      "game": "both",
+      "miniCount": 6,
+      "units": [
+        "Excalibur",
+        "Malice",
+        "Peacekeeper",
+        "Savage Wolf",
+        "Savior Repair Vehicle",
+        "Wendigo"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-davion-cavalry",
+      "title": "House Davion Cavalry Lance",
+      "subtitle": "Faction ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Enforcer",
+        "Gunsmith",
+        "Hellspawn",
+        "Legionnaire"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-davion-heavy-battle",
+      "title": "House Davion Heavy Battle Lance",
+      "subtitle": "Faction ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Thanatos",
+        "Falconer",
+        "Templar",
+        "Thunderbolt"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-kurita-ranger",
+      "title": "House Kurita Ranger Lance",
+      "subtitle": "Faction ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Avatar",
+        "Chimera",
+        "Panther",
+        "Venom"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-kurita-command",
+      "title": "House Kurita Command Lance",
+      "subtitle": "Faction ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Akuma",
+        "Grand Dragon",
+        "Rokurokubi",
+        "Shiro"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-assault-cavalry",
+      "title": "Battlefield Support: Assault & Cavalry",
+      "subtitle": "Battlefield Support ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Demolisher",
+        "Schrek",
+        "Condor",
+        "Pegasus"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-recon-hunter",
+      "title": "Battlefield Support: Recon & Hunter",
+      "subtitle": "Battlefield Support ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Skulker",
+        "Warrior",
+        "Behemoth",
+        "Ontos"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-battle-fire",
+      "title": "Battlefield Support: Battle & Fire",
+      "subtitle": "Battlefield Support ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Manticore",
+        "Vedette",
+        "LRM Carrier",
+        "SRM Carrier"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-objectives",
+      "title": "Battlefield Support: Objectives",
+      "subtitle": "Battlefield Support ForcePack",
+      "game": "both",
+      "miniCount": 3,
+      "units": [
+        "Mobile Long Tom",
+        "Mobile HQ",
+        "MASH Truck"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-rifle-command",
+      "title": "Battlefield Support: Rifle & Command",
+      "subtitle": "Battlefield Support ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Hetzer",
+        "Bulldog",
+        "SturmFeur",
+        "Von Luckner"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-heavy-battle-sweep",
+      "title": "Battlefield Support: Heavy Battle & Sweep",
+      "subtitle": "Battlefield Support ForcePack",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Patton",
+        "Pike",
+        "J. Edgar",
+        "Drillson"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bfs-emplacements",
+      "title": "Battlefield Support: Emplacements",
+      "subtitle": "Support ForcePack (five emplacements)",
+      "game": "both",
+      "miniCount": 5,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Battlefield_Support:_Emplacements",
+      "contentsConfirmed": false
+    },
+    {
+      "id": "fp-legendary-1",
+      "title": "Legendary MechWarriors Pack",
+      "subtitle": "Morgan Kell, Natasha Kerensky and more",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "Archer",
+        "Dire Wolf",
+        "Marauder",
+        "Timber Wolf"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-legendary-2",
+      "title": "Legendary MechWarriors II Pack",
+      "subtitle": "Legendary pilots, second pack",
+      "game": "both",
+      "miniCount": 5,
+      "units": [
+        "Devastator",
+        "Charger",
+        "Marauder",
+        "Caesar",
+        "SM1 Tank Destroyer"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-legendary-3",
+      "title": "Legendary MechWarriors III Pack",
+      "subtitle": "Legendary pilots, third pack",
+      "game": "both",
+      "miniCount": 6,
+      "units": [
+        "Marauder",
+        "Warhammer",
+        "Griffin",
+        "Timber Wolf",
+        "Loki Mk II",
+        "Marauder II"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-proliferation-cycle",
+      "title": "Proliferation Cycle Pack",
+      "subtitle": "ForcePack",
+      "game": "both",
+      "miniCount": 7,
+      "units": [
+        "Battleaxe",
+        "Ymir",
+        "Coyotl",
+        "Firebee",
+        "Gladiator",
+        "Icarus II",
+        "Mackie"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-urbanmech-lance",
+      "title": "UrbanMech Lance",
+      "subtitle": "Four UrbanMechs",
+      "game": "both",
+      "miniCount": 4,
+      "units": [
+        "UrbanMech",
+        "UrbanMech",
+        "UrbanMech",
+        "UrbanMech"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "fp-bug-mech-company",
+      "title": "Bug 'Mech Company",
+      "subtitle": "ForcePack of earlier minis",
+      "game": "both",
+      "miniCount": 12,
+      "units": [],
+      "sourceURL": "https://www.catalystgamelabs.com/news/whats-coming-from-battletech",
+      "contentsConfirmed": false
+    },
+    {
+      "id": "fp-aero-steiner",
+      "title": "House Steiner Squadron",
+      "subtitle": "Aerospace ForcePack",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.bigbadtoystore.com/product/battletech-house-steiner-squadron-aerospace-miniature-forcepack-195618",
+      "contentsConfirmed": false
+    },
+    {
+      "id": "fp-aero-clan-wolf",
+      "title": "Clan Wolf Fighter Points",
+      "subtitle": "Aerospace ForcePack",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/ForcePack",
+      "contentsConfirmed": false
+    },
+    {
+      "id": "salvage-urbanmech",
+      "title": "Salvage Box: UrbanMech",
+      "subtitle": "One miniature",
+      "game": "both",
+      "miniCount": 1,
+      "units": [
+        "UrbanMech"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "salvage-urbanmech-lam",
+      "title": "Salvage Box: UrbanMech LAM",
+      "subtitle": "One miniature",
+      "game": "both",
+      "miniCount": 1,
+      "units": [
+        "UrbanMech LAM"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "salvage-shilone",
+      "title": "Salvage Box: Shilone",
+      "subtitle": "One miniature",
+      "game": "both",
+      "miniCount": 1,
+      "units": [
+        "Shilone"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "salvage-visigoth",
+      "title": "Salvage Box: Visigoth",
+      "subtitle": "One miniature",
+      "game": "both",
+      "miniCount": 1,
+      "units": [
+        "Visigoth"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "salvage-savannah-master",
+      "title": "Salvage Box: Savannah Master",
+      "subtitle": "One miniature",
+      "game": "both",
+      "miniCount": 1,
+      "units": [
+        "Savannah Master"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "salvage-blood-asp",
+      "title": "Salvage Box: Blood Asp (Star Adder)",
+      "subtitle": "One miniature",
+      "game": "both",
+      "miniCount": 1,
+      "units": [
+        "Blood Asp"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs",
+      "contentsConfirmed": true
+    },
+    {
+      "id": "mappack-tukayyid",
+      "title": "MapPack: Battle of Tukayyid",
+      "subtitle": "Map pack: 8 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Deployment Zone Map",
+        "Kozice Valley Map",
+        "Lake Losiije Map",
+        "Holth Forest Map",
+        "Racice River Delta Map",
+        "Pozoristu Mountains Map",
+        "Robyn's Crossing Map",
+        "Devil's Bath Map"
+      ],
+      "sheetInches": [
+        34,
+        22
+      ]
+    },
+    {
+      "id": "mappack-alien-worlds",
+      "title": "MapPack: Alien Worlds",
+      "subtitle": "Map pack: 4 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Fungal Crevasse Map",
+        "Caustic Valley Map",
+        "Lunar Base Map",
+        "Crystalline Canyon Map"
+      ],
+      "sheetInches": [
+        34,
+        22
+      ]
+    },
+    {
+      "id": "mappack-deserts",
+      "title": "MapPack: Deserts",
+      "subtitle": "Map pack: 12 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Deserts \"Desert Runway\"",
+        "Deserts \"Oasis\"",
+        "Deserts \"AeroBase #1\"",
+        "Deserts \"AeroBase #2\"",
+        "Deserts \"Mines #1\"",
+        "Deserts \"Mines #2\"",
+        "Deserts \"Sand Drift #1\"",
+        "Deserts \"Sand Drift #2\"",
+        "Deserts \"Badlands #1\"",
+        "Deserts \"Badlands #2\"",
+        "Deserts \"Washout #1\"",
+        "Deserts \"Washout #2\""
+      ],
+      "sheetInches": [
+        17,
+        22
+      ]
+    },
+    {
+      "id": "mappack-savannah",
+      "title": "MapPack: Savannah",
+      "subtitle": "Map pack: 14 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Savannah \"Large Lakes #1\"",
+        "Savannah \"Large Lakes #2\"",
+        "Savannah \"Sinkhole #1\"",
+        "Savannah \"Sinkhole #2\"",
+        "Savannah \"River Delta/Drainage Basin #1\"",
+        "Savannah \"River Delta/Drainage Basin #2\"",
+        "Savannah \"BattleTech\"",
+        "Savannah \"Box Canyon\"",
+        "Savannah \"City Ruins\"",
+        "Savannah \"CityTech\"",
+        "Savannah \"Mountain Lake\"",
+        "Savannah \"Wide River\"",
+        "Savannah \"Terrain 1\"",
+        "Savannah \"Terrain 2\""
+      ],
+      "sheetInches": [
+        17,
+        22
+      ]
+    },
+    {
+      "id": "mappack-city",
+      "title": "MapPack: City",
+      "subtitle": "Map pack: 18 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "City \"Central Park\"",
+        "City \"Corporate Campus\"",
+        "City \"Family Quarters\"",
+        "City \"HPG Engineering\"",
+        "City \"HPG Heliport\"",
+        "City \"HPG Offices\"",
+        "City \"Business District\"",
+        "City \"Roundabout\"",
+        "City \"Observatory Hill\"",
+        "City \"Park District\"",
+        "City \"Shopping District\"",
+        "City \"Plaza\"",
+        "City \"Terrain 1\"",
+        "City \"Terrain 2\"",
+        "City \"Terrain 3\"",
+        "City \"Terrain 4\"",
+        "City \"Terrain 5\"",
+        "City \"Terrain 6\""
+      ],
+      "sheetInches": [
+        17,
+        22
+      ]
+    },
+    {
+      "id": "mappack-volcanic",
+      "title": "MapPack: Volcanic",
+      "subtitle": "Map pack: 18 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Volcanic \"01 Lava Fall\"",
+        "Volcanic \"02 Dome Vent #1\"",
+        "Volcanic \"03 Dome Vent #3\"",
+        "Volcanic \"04 Lava Tubes #1\"",
+        "Volcanic \"05 Lava Flow\"",
+        "Volcanic \"06 Dome Vent #2\"",
+        "Volcanic \"07 Dome Vent #4\"",
+        "Volcanic \"08 Lava Tubes #2\"",
+        "Volcanic \"09 Laze Plumes #1\"",
+        "Volcanic \"10 Volcanic Research Facility\"",
+        "Volcanic \"11 Cinder Core\"",
+        "Volcanic \"12 Pyroclastic Field\"",
+        "Volcanic \"13 Laze Plumes #2\"",
+        "Volcanic \"14 Fissure Vent\"",
+        "Volcanic \"15 Basaltic Field #1\"",
+        "Volcanic \"16 Basaltic Field #2\"",
+        "Volcanic \"Terrain 1\"",
+        "Volcanic \"Terrain 2\""
+      ],
+      "sheetInches": [
+        17,
+        22
+      ]
+    },
+    {
+      "id": "mappack-glacier",
+      "title": "MapPack: Glacier",
+      "subtitle": "Map pack: 18 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Glacier \"01 Glacial Canyons\"",
+        "Glacier \"02 Ambush Valley\"",
+        "Glacier \"03 Ice Field\"",
+        "Glacier \"04 Frozen Inlet\"",
+        "Glacier \"05 Remote Comm Station\"",
+        "Glacier \"06 Ice Lake #1\"",
+        "Glacier \"07 Ice Lake #2\"",
+        "Glacier \"08 Shoreline Base\"",
+        "Glacier \"09 Ice Rivers #1\"",
+        "Glacier \"10 Ice Rivers #2\"",
+        "Glacier \"11 Fortified Zone\"",
+        "Glacier \"12 Misery 'Mech Bay\"",
+        "Glacier \"13 Hamar Valley #1\"",
+        "Glacier \"14 Hamar Valley #2\"",
+        "Glacier \"15 Misery Repair Bay\"",
+        "Glacier \"16 Misery Headquarters\"",
+        "Glacier \"Terrain 1\"",
+        "Glacier \"Terrain 2\""
+      ],
+      "sheetInches": [
+        17,
+        22
+      ]
+    },
+    {
+      "id": "mappack-grasslands",
+      "title": "MapPack: Grasslands",
+      "subtitle": "Map pack: 12 maps",
+      "game": "both",
+      "miniCount": 0,
+      "units": [],
+      "sourceURL": "https://www.sarna.net/wiki/Mapsheet",
+      "contentsConfirmed": true,
+      "maps": [
+        "Grasslands \"Foothills #1\"",
+        "Grasslands \"Foothills #2\"",
+        "Grasslands \"Forward Base\"",
+        "Grasslands \"Lakes\"",
+        "Grasslands \"Open Terrain #2\"",
+        "Grasslands \"Open Terrain #3\"",
+        "Grasslands \"River CommCenter\"",
+        "Grasslands \"Rolling Hills #1\"",
+        "Grasslands \"Rolling Hills #3\"",
+        "Grasslands \"Rolling Hills #4\"",
+        "Grasslands \"Streams\"",
+        "Grasslands \"Woodland\""
+      ],
+      "sizeUnconfirmed": true
     }
   ],
   "standInsNote": "Mission 'Mech chassis to the closest minis in other boxes, best first. Picked by weight class and role (jumpers for jumpers, missile boats for missile boats). Alpha Strike uses the card's stats, so any mini can stand in.",

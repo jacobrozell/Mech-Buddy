@@ -38,7 +38,8 @@ public struct CardFaceDTO: Codable, Sendable, Identifiable, Equatable {
     public var role: String?
     public var mulId: Int?
     public var mulURL: String?
-    public var sz: Int
+    /// Size 1 to 4. Nil on a face whose card hasn't been read; a checked face always has one.
+    public var sz: Int?
     /// Printed at Skill 4.
     public var pv: Int?
     public var mv: String?
@@ -57,6 +58,8 @@ public struct CardFaceDTO: Codable, Sendable, Identifiable, Equatable {
     public var note: String?
 
     public var isChecked: Bool { checked != nil }
+    /// "Size 2", or "Size ?" while unknown.
+    public var sizeText: String { sz.map { "Size \($0)" } ?? "Size ?" }
     /// Clan faces default to Skill 3 in Play (§ 5.3); Inner Sphere to 4.
     public var defaultSkill: Int { techBase == .clan ? 3 : 4 }
 
@@ -76,7 +79,7 @@ public struct CardFaceDTO: Codable, Sendable, Identifiable, Equatable {
         role = try c.decodeIfPresent(String.self, forKey: .role)
         mulId = try c.decodeIfPresent(Int.self, forKey: .mulId)
         mulURL = try c.decodeIfPresent(String.self, forKey: .mulURL)
-        sz = try c.decode(Int.self, forKey: .sz)
+        sz = try c.decodeIfPresent(Int.self, forKey: .sz)
         pv = try c.decodeIfPresent(Int.self, forKey: .pv)
         mv = try c.decodeIfPresent(String.self, forKey: .mv)
         tmm = try c.decodeIfPresent(Int.self, forKey: .tmm)
@@ -106,7 +109,7 @@ public struct CardFaceDTO: Codable, Sendable, Identifiable, Equatable {
         try c.encodeIfPresent(role, forKey: .role)
         try c.encodeIfPresent(mulId, forKey: .mulId)
         try c.encodeIfPresent(mulURL, forKey: .mulURL)
-        try c.encode(sz, forKey: .sz)
+        try c.encodeIfPresent(sz, forKey: .sz)
         try c.encodeIfPresent(pv, forKey: .pv)
         try c.encodeIfPresent(mv, forKey: .mv)
         try c.encodeIfPresent(tmm, forKey: .tmm)
@@ -123,7 +126,7 @@ public struct CardFaceDTO: Codable, Sendable, Identifiable, Equatable {
 
     /// The face as a mission-style unit, or nil when it isn't checked. `pv` stays the printed Skill 4 value.
     public func scenarioUnit(skill: Int? = nil) -> ScenarioUnitDTO? {
-        guard isChecked, let pv, let mv, let tmm, let s, let m, let l, let ov, let armor, let structure else { return nil }
+        guard isChecked, let sz, let pv, let mv, let tmm, let s, let m, let l, let ov, let armor, let structure else { return nil }
         return ScenarioUnitDTO(
             name: name, pv: pv, mv: mv, tmm: tmm, sz: sz, s: s, m: m, l: l,
             ov: ov, armor: armor, structure: structure, skill: skill ?? defaultSkill,

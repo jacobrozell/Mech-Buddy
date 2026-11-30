@@ -217,7 +217,7 @@ struct PlayPickerGapTests {
         #expect(PlayPicker.matches(face, query: "  \(face.chassis.uppercased()) ", size: nil, techBase: nil))
         #expect(PlayPicker.matches(face, query: face.name.lowercased(), size: face.sz, techBase: face.techBase))
         #expect(!PlayPicker.matches(face, query: "zzzz-no-such-mech", size: nil, techBase: nil))
-        #expect(!PlayPicker.matches(face, query: "", size: face.sz + 1, techBase: nil))
+        #expect(!PlayPicker.matches(face, query: "", size: (face.sz ?? 0) + 1, techBase: nil))
         let other: CardTechBase = face.techBase == .clan ? .innerSphere : .clan
         #expect(!PlayPicker.matches(face, query: "", size: nil, techBase: other))
     }

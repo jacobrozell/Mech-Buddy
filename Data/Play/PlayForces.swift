@@ -24,12 +24,12 @@ public enum PlayUnits {
 
     /// A new pick for this face at its card skill (Clan 3, else 4). Nil for a face without checked numbers.
     public static func pick(_ face: CardFaceDTO) -> ForcePick? {
-        guard face.isChecked, let pv = face.pv else { return nil }
+        guard face.isChecked, let pv = face.pv, let size = face.sz else { return nil }
         return ForcePick(
             cardId: face.id,
             name: face.name,
             basePV: pv,
-            size: face.sz,
+            size: size,
             skill: face.defaultSkill,
             isClan: face.techBase == .clan
         )
