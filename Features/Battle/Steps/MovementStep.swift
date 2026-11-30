@@ -206,8 +206,9 @@ struct MovementStep: View {
         if dynamicTypeSize.isAccessibilitySize {
             return [GridItem(.flexible())]
         }
-        // iPad and phone landscape: all four move tiles in one row, above the fold.
-        if sizeClass == .regular || verticalSizeClass == .compact {
+        // iPad: all four move tiles in one row. Phone landscape: the step sits in a 300 pt column, so two across
+        // (four across crushed the labels into one-character-wide strips).
+        if sizeClass == .regular && verticalSizeClass != .compact {
             return Array(repeating: GridItem(.flexible(), spacing: TMSpace.sm), count: 4)
         }
         return [GridItem(.flexible(), spacing: TMSpace.sm), GridItem(.flexible(), spacing: TMSpace.sm)]
