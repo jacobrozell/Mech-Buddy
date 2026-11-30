@@ -8,13 +8,23 @@ struct DiceReadout: View {
     private var total: Int { die1 + die2 }
 
     var body: some View {
-        HStack(spacing: TMSpace.sm) {
-            glyph(die1)
-            glyph(die2)
-            Text("= \(total)")
-                .font(TMFont.readoutM)
-                .monospacedDigit()
-                .contentTransition(.numericText())
+        // In a narrow column (phone landscape) the "= total" drops off rather than wrapping a character a line;
+        // callers that need the total there show it elsewhere, and the spoken label always includes it.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TMSpace.sm) {
+                glyph(die1)
+                glyph(die2)
+                Text("= \(total)")
+                    .font(TMFont.readoutM)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            HStack(spacing: TMSpace.sm) {
+                glyph(die1)
+                glyph(die2)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
