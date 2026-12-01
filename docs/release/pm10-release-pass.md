@@ -47,6 +47,11 @@ Report-only items; none blocks a build, each is worth a look on a device.
 - **iPad** and Increase Contrast were not run (no iPad simulator allowed in this pass; Increase Contrast is covered only by the colour values above).
 - Icon-only controls (`as.battle.eventLog`, scenario shield, filters) have labels; the audit found nothing missing.
 
+### Test results (branch tip, iPhone 17 simulator)
+
+- Unit, scheme `MechBuddyCI`: "Test run with 762 tests in 134 suites passed".
+- UI, scheme `MechBuddyUI`: 54 tests, 6 skipped (the landscape screenshot scenarios, which need `TEST_RUNNER_LANDSCAPE_DIR`), 0 failures. That includes the 9 new audit tests.
+
 ## 2. Release-flag readiness
 
 Flags are in `Support/Release/ReleaseSurface.swift`. All four are off in Release and turn on with the `-enable_full_product_surface` launch argument (the only debug argument still honoured in Release; the others are `#if DEBUG`). To ship any of them the owner changes `isEnabled`.
