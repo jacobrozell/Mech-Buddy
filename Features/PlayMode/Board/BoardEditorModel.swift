@@ -277,6 +277,16 @@ final class BoardEditorModel {
         commit()
     }
 
+    /// Replaces every piece with a random p. 8 layout; one undo step brings the old pieces back.
+    func randomBoard() {
+        var rng = SystemRandomNumberGenerator()
+        let filled = BoardRandom.fill(board, sideCount: sideCount, zones: zones, palette: palette.items, using: &rng)
+        editor.apply { $0.features = filled.features }
+        clearSelection()
+        commit()
+        announce("Random board. \(counterText). Undo to go back.")
+    }
+
     func resetZones() {
         editor.resetZones()
         commit()

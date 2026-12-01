@@ -128,6 +128,27 @@ final class BoardPresetsUITests: XCTestCase {
     }
 
     @MainActor
+    func testRandomTerrainFillsTheBoardAndUndoClearsIt() throws {
+        let app = launch()
+        let tabs = app.tabBars.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20))
+        tabs.buttons["Play"].tap()
+        tap(app.buttons["as.play.boards"])
+        tap(app.buttons["as.play.board.new"])
+        tap(app.buttons.matching(identifier: "as.play.board.new.72x48").firstMatch)
+        let counter = element(app, "as.board.counter")
+        XCTAssertTrue(counter.waitForExistence(timeout: 5))
+        XCTAssertEqual(counter.label, "0 of 16 choices placed")
+
+        tap(app.buttons["as.board.options"])
+        tap(app.buttons["as.board.random"])
+        XCTAssertEqual(counter.label, "16 of 16 choices placed")
+        XCTAssertTrue(element(app, "as.board.piece.15").exists)
+        tap(app.buttons["as.board.undo"])
+        XCTAssertEqual(counter.label, "0 of 16 choices placed")
+    }
+
+    @MainActor
     func testAddAndRemoveAMapsheetInTheBuilder() throws {
         let app = launch()
         let tabs = app.tabBars.firstMatch

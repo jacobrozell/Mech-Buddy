@@ -296,22 +296,13 @@ struct PlayBoardsView: View {
     /// A `.mechboard` file becomes a new board. A bad file is refused with a message and nothing is saved (§ 9.7).
     private func importFile(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            guard size <= BoardFile.maxBytes else { throw BoardFile.ImportError.tooLarge }
-            let data = try Data(contentsOf: url)
-            let imported = try BoardFile.importBoard(from: data, existingNames: mine.compactMap(\.name))
-            try dependencies.userContent.saveBoard(imported.board, name: imported.board.name ?? "Board")
+        switch BoardFileImport.run(url, existingNames: mine.compactMap(\.name), store: dependencies.userContent) {
+        case .success(let text):
             message = nil
-            notice = "Added “\(imported.board.name ?? "board")”." + (imported.notice.map { " " + $0 } ?? "")
-        } catch let error as BoardFile.ImportError {
+            notice = text
+        case .failure(let error):
             notice = nil
-            message = error.message
-        } catch {
-            notice = nil
-            message = "Couldn’t read that file."
+            message = error.text
         }
         reload()
     }
@@ -348,6 +339,30 @@ struct PlayBoardsView: View {
             dependencies.logger.error("boards: \(error)", category: "persistence")
         }
         reload()
+    }
+}
+
+/// Reads a `.mechboard` file and saves it as a new board: from the Boards list's Import, or a file opened from
+/// Files, Mail or AirDrop. Success is the notice to show; nothing is saved on failure.
+enum BoardFileImport {
+    struct Failure: Error { var text: String }
+
+    @MainActor
+    static func run(_ url: URL, existingNames: [String], store: UserContentStore) -> Result<String, Failure> {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            guard size <= BoardFile.maxBytes else { throw BoardFile.ImportError.tooLarge }
+            let data = try Data(contentsOf: url)
+            let imported = try BoardFile.importBoard(from: data, existingNames: existingNames)
+            try store.saveBoard(imported.board, name: imported.board.name ?? "Board")
+            return .success("Added “\(imported.board.name ?? "board")” to your boards." + (imported.notice.map { " " + $0 } ?? ""))
+        } catch let error as BoardFile.ImportError {
+            return .failure(Failure(text: error.message))
+        } catch {
+            return .failure(Failure(text: "Couldn’t read that file."))
+        }
     }
 }
 

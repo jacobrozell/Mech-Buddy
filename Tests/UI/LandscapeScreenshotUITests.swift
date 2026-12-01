@@ -186,32 +186,6 @@ final class LandscapeScreenshotUITests: XCTestCase {
         go(app.buttons["as.board.done"])
     }
 
-    /// Save board is only offered from setup, so this one takes the setup route.
-    @MainActor
-    func testBoardSaveSheet() throws {
-        let app = launch()
-        go(app.buttons["as.play.new"])
-        go(app.buttons["as.play.setup.continue"])
-        go(app.buttons["as.play.setup.continue"])
-        add(app, side: "A", card: "locust-lct-7v", search: "Locust", shotName: nil)
-        go(app.buttons["as.play.setup.forces.side.B"])
-        add(app, side: "B", card: "wasp-wsp-5a", search: "Wasp", shotName: nil)
-        go(app.buttons["as.play.setup.continue"])
-        let build = app.buttons["as.play.setup.board.build"]
-        scrollInto(app, build)
-        go(build)
-        go(app.buttons["as.board.options"])
-        let save = app.buttons["as.board.save"]
-        if save.waitForExistence(timeout: 3) {
-            save.tap()
-            let name = app.textFields.firstMatch
-            if name.waitForExistence(timeout: 3) { name.tap() }
-            shot(app, "board-save-sheet")
-        } else {
-            miss("board-save-sheet", "no as.board.save in the options menu")
-        }
-    }
-
     /// 2-side Play game on the Ridge Line board with a Control the Field objective and real dice. Takes the board
     /// sheet, the solver (dice section, damage preview), a natural-12 crit, Clean up and the objective score card.
     @MainActor

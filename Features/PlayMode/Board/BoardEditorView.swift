@@ -257,6 +257,9 @@ struct BoardEditorView: View {
                 }
                 Button("Add mapsheet", systemImage: "rectangle.dashed") { showAddSheet = true }
                     .accessibilityIdentifier("as.board.addSheet")
+                Button("Random terrain (quick game)", systemImage: "dice") { model.randomBoard() }
+                    .accessibilityHint("Replaces every piece. Undo brings them back.")
+                    .accessibilityIdentifier("as.board.random")
                 if !model.board.sheets.isEmpty {
                     Button("Fit table to sheets", systemImage: "arrow.up.left.and.arrow.down.right") { model.fitTableToSheets() }
                         .accessibilityIdentifier("as.board.fitTable")
