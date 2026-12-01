@@ -30,6 +30,16 @@ struct MovementStep: View {
         candidates.first { $0.id == chosenUnitId } ?? candidates.first
     }
 
+    private var coachMessage: String {
+        if coach.movementComplete { return "Every ’Mech’s move is set. Change any of them before you start shooting." }
+        if let current, session.isBot(current.side) {
+            return "Move the bot’s ’Mech as its order says, then tap Done. Pick a tile instead to overrule it."
+        }
+        return candidates.count > 1
+            ? "Pick which ’Mech moves, measure on the table, then tap how it moved."
+            : "Measure on the table, then tap how it moved."
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: verticalSizeClass == .compact ? TMSpace.md : TMSpace.lg) {
             CoachPrompt(
@@ -39,11 +49,7 @@ struct MovementStep: View {
                         ? "\(session.displayName(of: session.activeSide))’s other ’Mech"
                         : "\(session.displayName(of: session.activeSide)) moves",
                 // "Everyone has moved" read wrong when a ’Mech stood still.
-                message: coach.movementComplete
-                    ? "Every ’Mech’s move is set. Change any of them before you start shooting."
-                    : candidates.count > 1
-                        ? "Pick which ’Mech moves, measure on the table, then tap how it moved."
-                        : "Measure on the table, then tap how it moved.",
+                message: coachMessage,
                 side: session.activeSide,
                 accessibilityIdentifier: "as.battle.table"
             )
@@ -94,6 +100,9 @@ struct MovementStep: View {
                     moverTitleRow(unit, move: move, stacked: false)
                     moverTitleRow(unit, move: move, stacked: true)
                 }
+                if let order = session.botMoveOrder(for: unit) {
+                    botOrder(order, unit: unit)
+                }
                 if verticalSizeClass == .compact, !unit.isImmobile {
                     EmptyView()
                 } else if unit.isShutdown {
@@ -129,6 +138,31 @@ struct MovementStep: View {
                 }
             }
         }
+    }
+
+    /// The bot's order and one tap to record it [HOUSE].
+    private func botOrder(_ order: BotMoveOrder, unit: MatchUnitState) -> some View {
+        VStack(alignment: .leading, spacing: TMSpace.sm) {
+            Label(order.text, systemImage: "cpu")
+                .font(TMFont.body.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(order.reason)
+                .font(TMFont.detail)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if unit.legalMovementModes.contains(order.mode) {
+                Button("Done: \(tileVerb(order.mode))") {
+                    lastChoice = "\(unit.id.uuidString)-\(order.mode.rawValue)"
+                    onSetMove(unit.id, order.mode)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(TMColor.side(unit.side))
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("as.battle.bot.move.done")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("as.battle.bot.order")
     }
 
     /// Name row. Landscape puts the move stats on it so the tiles stay above the fold; in the narrow

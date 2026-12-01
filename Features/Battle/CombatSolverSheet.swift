@@ -42,6 +42,7 @@ struct CombatSolverSheet: View {
         _showUnusual = State(initialValue: false)
         _selectedLetter = State(initialValue: nil)
         _countedSprint = State(initialValue: Self.openingCountedSprint(session: session, defenderId: defender))
+        _diceMode = State(initialValue: Self.openingDiceMode(session: session, attackerId: attacker))
     }
 
     private var live: MatchSession { store.session ?? session }
@@ -110,6 +111,19 @@ struct CombatSolverSheet: View {
         )
     }
 
+    /// A bot shooter's overheat for this weapon shot. Nil for a human shooter or a punch or kick.
+    private var botOverheat: Int? {
+        guard let attacker, live.isBot(attacker.side), !isPhysical, let defender else { return nil }
+        var plain = insight
+        plain.overheatUsed = 0
+        let solve = CombatSolver.solve(attacker: attacker, defender: defender, insight: plain,
+                                       overheatAllowed: live.ruleset.overheatAllowed,
+                                       physicalAttacksAllowed: live.ruleset.physicalAttacksAllowed, roll: nil)
+        guard let tn = solve.targetNumber, !tn.autoMiss, solve.cannotShootReason == nil else { return 0 }
+        return SoloBot.overheat(for: attacker, targetNumber: tn.value, range: tn.rangeBracket,
+                                overheatAllowed: live.ruleset.overheatAllowed)
+    }
+
     /// Close Quarters and later: the sheet offers a punch or kick instead of weapon fire.
     private var offersPhysical: Bool { live.ruleset.physicalAttacksAllowed }
 
@@ -152,8 +166,11 @@ struct CombatSolverSheet: View {
                     selectedLetter = nil
                     insight.overheatUsed = 0
                     insight.attackKind = .weapon
+                    diceMode = Self.openingDiceMode(session: live, attackerId: attackerId)
                     // A shooter from the other side can't keep a target on its own side.
-                    if let attacker, let defender, defender.side == attacker.side {
+                    if let attacker, let pick = live.botTarget(for: attacker) {
+                        defenderId = pick.unitID
+                    } else if let attacker, let defender, defender.side == attacker.side {
                         defenderId = nil
                     } else if defenderId == nil, let only = Self.openingDefender(session: live, attackerId: attackerId) {
                         defenderId = only
@@ -164,6 +181,9 @@ struct CombatSolverSheet: View {
                     minimalDie = nil
                     guard let attackerId, let defenderId else { return }
                     store.rememberRange(inches, attacker: attackerId, defender: defenderId)
+                }
+                .onChange(of: botOverheat, initial: true) { _, points in
+                    if let points { insight.overheatUsed = points }
                 }
                 .onAppear(perform: restoreRange)
         }
@@ -439,6 +459,9 @@ struct CombatSolverSheet: View {
             if dynamicTypeSize.isAccessibilitySize {
                 pairTitle(attacker: attacker, defender: defender)
             }
+            if live.isBot(attacker.side) {
+                botNote(attacker: attacker, defender: defender)
+            }
             if defender.combatStatus == .destroyedPendingEnd {
                 Text(isPhysical
                      ? "\(defender.name) is already wrecked. This attack changes nothing, but it still uses \(attacker.name)’s attack."
@@ -455,6 +478,18 @@ struct CombatSolverSheet: View {
             }
             conditions(attacker: attacker, defender: defender)
         }
+    }
+
+    /// Why the bot picked this target, and its overheat [HOUSE].
+    private func botNote(attacker: MatchUnitState, defender: MatchUnitState) -> some View {
+        let pick = live.botTarget(for: attacker)
+        let why = pick?.unitID == defender.id ? pick?.reason ?? "" : "You picked this target, not the bot"
+        let heat = (botOverheat ?? 0) > 0 ? " Overheats \(botOverheat ?? 0)." : ""
+        return Label("Bot’s shot. \(why).\(heat) Set the range and anything on the table; the app rolls.", systemImage: "cpu")
+            .font(TMFont.detail)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("as.sator.bot.note")
     }
 
     /// The dice, then what the roll means.
@@ -1213,8 +1248,15 @@ struct CombatSolverSheet: View {
         return attackers.count == 1 ? attackers[0].id : nil
     }
 
+    /// The app always rolls for a bot [HOUSE].
+    private static func openingDiceMode(session: MatchSession, attackerId: UUID?) -> DiceMode {
+        guard let attacker = session.units.first(where: { $0.id == attackerId }) else { return .manual }
+        return session.isBot(attacker.side) ? .auto : .manual
+    }
+
     private static func openingDefender(session: MatchSession, attackerId: UUID?) -> UUID? {
         guard let attacker = session.units.first(where: { $0.id == attackerId }) else { return nil }
+        if let pick = session.botTarget(for: attacker) { return pick.unitID }
         let defenders = session.units.filter {
             $0.side != attacker.side && $0.combatStatus != .removed
         }

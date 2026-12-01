@@ -56,6 +56,8 @@ One difficulty first, **Standard**. All choices come from one `BotTuning` value,
 4. **Event log:** each bot choice and why, for tuning.
 5. **Tune:** play 3–5 games, read the log, adjust `BotTuning.standard`. Then add easier and harder presets. Learn missions get "play against the bot" after that.
 
+**Status (branch `feature/solo-bot`):** steps 1–3 done. The domain is `SoloBot.swift` with `MatchSession.botMoveOrder` and `botTarget`. Setup has the toggle (one-player sides only, and one side stays human). In Movement, the bot's card shows its order, with **Done** (`as.battle.bot.move.done`) to record it. Its shot opens on the bot's target, with the app rolling and the overheat set. Screens are in `docs/screenshots/solo-bot/`. The no-line-of-sight fallback is the player tapping **Change target**. Next: step 4 (event log), then tuning games.
+
 Tests: role from each checked card; orders for healthy, hot, shut-down, withdrawing and objective cases; target order and the no-line-of-sight fallback; overheat never shuts the bot down; old saves decode; one UI test of a full bot turn.
 
 ## 4. Remaining book scenarios
@@ -95,5 +97,5 @@ Likely reuse: the bot's short shot flow for enemy attacks, team controller tags 
 
 - Add the Commander's Edition and Aces rulebooks to `ongoing/` (blocks sections 2 and 5).
 - Check the unchecked AGOAC cards on the MUL (blocks most of section 4).
-- Bot dice: follow the game's dice setting, or always let the app roll for the bot?
+- ~~Bot dice~~: the app always rolls for the bot (owner, 2026-11-30).
 - Planetary conditions in Alpha Strike: convert them, or keep them for Classic?

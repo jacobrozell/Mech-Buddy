@@ -116,7 +116,7 @@ public enum SoloBot {
             return order(.standstill, "Stays put. It can’t move.", "Immobile")
         }
         if mustWithdraw {
-            return order(.ground, "Move toward your home edge by the shortest way and leave when it gets there.",
+            return order(.ground, "Move toward its home edge by the shortest way and leave when it gets there.",
                          "Crippled: Forced Withdrawal (p. 12)")
         }
         let role = BotRole.of(unit)
@@ -191,5 +191,22 @@ public enum SoloBot {
         case .long: return d.l
         case .outOfRange: return 0
         }
+    }
+}
+
+extension MatchSession {
+    public func isBot(_ side: SideId) -> Bool { self.side(side)?.isBot ?? false }
+
+    /// The bot's move for one of its ’Mechs. Nil for a human side.
+    public func botMoveOrder(for unit: MatchUnitState, tuning: BotTuning = .standard) -> BotMoveOrder? {
+        guard isBot(unit.side) else { return nil }
+        return SoloBot.moveOrder(for: unit, enemies: units, mustWithdraw: mustWithdraw(unit),
+                                 hasObjective: objective(for: unit.side) != nil, tuning: tuning)
+    }
+
+    /// The bot's first-choice target. Nil for a human side or with nothing left to shoot.
+    public func botTarget(for unit: MatchUnitState, tuning: BotTuning = .standard) -> BotTarget? {
+        guard isBot(unit.side) else { return nil }
+        return SoloBot.targets(for: unit, enemies: units, tuning: tuning).first
     }
 }
