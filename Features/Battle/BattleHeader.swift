@@ -169,11 +169,15 @@ struct BattleStepStrip: View {
         .accessibilityIdentifier("as.battle.stepStrip")
     }
 
-    /// Large text truncates the nav title before the turn, so the strip repeats it there.
+    /// The nav title is "Close Quarters · Turn 1/8", and on a phone that truncates to
+    /// "Close Quarters · T…" before the turn. The strip always carries the turn.
     private var label: String {
         let step = Self.segments[currentIndex].title
-        guard dynamicTypeSize.isAccessibilitySize else { return step }
-        let turnText = maxTurns.map { "Turn \(turn)/\($0)" } ?? "Turn \(turn)"
+        if dynamicTypeSize.isAccessibilitySize {
+            let turnText = maxTurns.map { "Turn \(turn)/\($0)" } ?? "Turn \(turn)"
+            return "\(turnText) · \(step)"
+        }
+        let turnText = maxTurns.map { "\(turn)/\($0)" } ?? "\(turn)"
         return "\(turnText) · \(step)"
     }
 

@@ -1236,6 +1236,11 @@ struct CombatSolverSheet: View {
                     .font(TMFont.cardTitle)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // Damage used to sit under the dice, so a shot decision meant scrolling past the tray.
+                Text(solve.ifHit.zeroDamage ? "0 damage" : "\(solve.ifHit.delivered) damage")
+                    .font(TMFont.cardTitle)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
