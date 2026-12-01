@@ -67,6 +67,22 @@ struct BoardPresetStoreTests {
         #expect(store.boardPresets().filter { $0.name == "B" }.count == 1)
     }
 
+    @Test("New board: empty table at the chosen size, a free name, zones for any side count")
+    func newBoard() throws {
+        let store = try makeStore()
+        let first = BoardPresets.newBoard(width: 72, depth: 48, among: [])
+        #expect(first.name == "New board")
+        #expect(first.width == 72 && first.depth == 48)
+        #expect(first.features.isEmpty && first.sheets.isEmpty)
+        #expect(first.zones(sideCount: 2).count == 2)
+        #expect(first.zones(sideCount: 4).count == 4)
+        _ = try store.saveBoard(first, name: first.name ?? "")
+
+        let second = BoardPresets.newBoard(width: 48, depth: 48, among: store.boardPresets().compactMap(\.name))
+        #expect(second.name == "New board 2")
+        #expect(BoardPresets.newBoard(width: 200, depth: 4, among: []).width == BoardLayout.tableRange.upperBound)
+    }
+
     @Test("Boards survive closing and reopening a store, and a V1 store gets the new table")
     func persists() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pm13-\(UUID().uuidString)")

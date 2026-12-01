@@ -106,6 +106,27 @@ final class BoardPresetsUITests: XCTestCase {
         XCTAssertTrue(element(app, "as.play.board.empty").waitForExistence(timeout: 5))
     }
 
+    @MainActor
+    func testNewBoardFromTheList() throws {
+        let app = launch()
+        let tabs = app.tabBars.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20))
+        tabs.buttons["Play"].tap()
+        tap(app.buttons["as.play.boards"])
+        tap(app.buttons["as.play.board.new"])
+        tap(app.buttons.matching(identifier: "as.play.board.new.72x48").firstMatch)
+
+        XCTAssertTrue(element(app, "as.board.editor").waitForExistence(timeout: 5))
+        tap(app.buttons["as.board.palette.woods"])
+        XCTAssertTrue(element(app, "as.board.counter").label.contains("1 of"), element(app, "as.board.counter").label)
+        tap(app.buttons["as.board.done"])
+
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'as.play.board.row.' AND label CONTAINS 'New board'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("6′ × 4′"), row.label)
+        XCTAssertTrue(row.label.contains("1 piece"), row.label)
+    }
+
     // MARK: Helpers
 
     @MainActor

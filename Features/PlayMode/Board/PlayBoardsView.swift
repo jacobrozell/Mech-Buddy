@@ -21,6 +21,7 @@ struct PlayBoardsView: View {
     @State private var message: String?
     @State private var notice: String?
     @State private var importing = false
+    @State private var choosingSize = false
 
     private static let terrainPalette: TerrainPaletteFile? = try? BundleContentCatalogRepository().terrainPalette()
     private var isPicking: Bool { onPick != nil }
@@ -70,6 +71,12 @@ struct PlayBoardsView: View {
         .toolbar {
             if !isPicking {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { choosingSize = true } label: {
+                        Label("New board", systemImage: "plus")
+                    }
+                    .accessibilityIdentifier("as.play.board.new")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { importing = true } label: {
                         Label("Import a board", systemImage: "square.and.arrow.down.on.square")
                     }
@@ -79,6 +86,13 @@ struct PlayBoardsView: View {
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [BoardFileType.type, .json], allowsMultipleSelection: false) { result in
             importFile(result)
+        }
+        .confirmationDialog("Table size", isPresented: $choosingSize, titleVisibility: .visible) {
+            ForEach(Battlefield.matPresets, id: \.title) { preset in
+                Button(preset.title) { createBoard(width: preset.width, depth: preset.depth) }
+                    .accessibilityIdentifier("as.play.board.new.\(Int(preset.width))x\(Int(preset.depth))")
+            }
+            Button("Cancel", role: .cancel) {}
         }
         .alert("Rename board", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
@@ -268,6 +282,15 @@ struct PlayBoardsView: View {
     private func duplicate(_ board: BoardLayout) {
         let copy = BoardPresets.duplicate(board, among: mine.compactMap(\.name))
         run { try dependencies.userContent.saveBoard(copy, name: copy.name ?? "Board") }
+    }
+
+    /// Saves an empty table and opens it in the builder.
+    private func createBoard(width: Double, depth: Double) {
+        let board = BoardPresets.newBoard(width: width, depth: depth, among: mine.compactMap(\.name))
+        run {
+            let saved = try dependencies.userContent.saveBoard(board, name: board.name ?? "New board")
+            editing = saved.id
+        }
     }
 
     /// A `.mechboard` file becomes a new board. A bad file is refused with a message and nothing is saved (§ 9.7).
