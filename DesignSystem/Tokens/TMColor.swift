@@ -3,6 +3,9 @@ import SwiftUI
 /// Asset-catalog colors. Call sites use this namespace instead of raw hues.
 enum TMColor {
     static let signal = Color("brand.signal")
+    /// `signal` for text and tint on the page background: amber is 2.9:1 on white, this is 5.5:1 (7.9:1 with
+    /// Increase Contrast). Same as `signal` in dark mode. Fills keep `signal` with the dark `onSignal` label.
+    static let signalText = Color("brand.signal.text")
     static let coolant = Color("brand.coolant")
     static let damage = Color("brand.damage")
     static let structure = Color("brand.structure")

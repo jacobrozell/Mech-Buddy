@@ -69,16 +69,20 @@ struct PlayForcesStep: View {
                 Button {
                     side = item.id
                 } label: {
-                    HStack(spacing: TMSpace.xs) {
+                    HStack(spacing: setup.sides.count > 2 ? TMSpace.xxs : TMSpace.xs) {
                         SideBadge(side: item.id)
                         Text(item.name)
                             .font(TMFont.detail.weight(.semibold))
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                            // Four sides share one row: let the name shrink a little instead of clipping the count.
+                            .minimumScaleFactor(setup.sides.count > 2 ? 0.75 : 1)
                         Text("\(setup.force(item.id).count)")
                             .font(TMFont.detail)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
+                    .padding(.vertical, TMSpace.xs)
+                    .padding(.horizontal, TMSpace.xxs)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(
                         RoundedRectangle(cornerRadius: TMRadius.chip, style: .continuous)
