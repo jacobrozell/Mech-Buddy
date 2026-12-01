@@ -129,7 +129,7 @@ struct PlaySidesStep: View {
         }
     }
 
-    static func text(for issue: TeamIssue) -> String {
+    nonisolated static func text(for issue: TeamIssue) -> String {
         switch issue {
         case .sideWithoutPlayer: "Every side needs at least one player."
         case .tooManyPlayers: "Up to \(PlaySetup.maxPlayers) players in all."

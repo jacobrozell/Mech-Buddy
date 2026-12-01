@@ -302,7 +302,8 @@ public enum BoardTokens {
     public static func counterText(_ board: BoardLayout, plan: [Spec]) -> String? {
         guard !plan.isEmpty else { return nil }
         var parts: [String] = []
-        for objective in plan.reduce(into: [ObjectiveId]()) { if !$0.contains($1.objective) { $0.append($1.objective) } } {
+        let objectives = plan.reduce(into: [ObjectiveId]()) { if !$0.contains($1.objective) { $0.append($1.objective) } }
+        for objective in objectives {
             let specs = plan.filter { $0.objective == objective }
             let counts = specs.map { "\($0.side) \(min(placed(for: $0, in: board).count, $0.count)) of \($0.count)" }
             parts.append("\(objective.shortTitle) tokens: " + counts.joined(separator: ", "))

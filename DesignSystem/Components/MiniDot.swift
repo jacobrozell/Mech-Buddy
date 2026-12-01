@@ -40,7 +40,7 @@ struct MiniMarkerMenu: View {
 
     var body: some View {
         Menu {
-            Picker("Mini colour", selection: Binding(get: { marker }, set: onPick)) {
+            Picker("Mini colour", selection: Binding(get: { marker }, set: { onPick($0) })) {
                 Text("No colour").tag(MiniMarker?.none)
                 ForEach(MiniMarker.allCases) { option in
                     Text(option.displayName).tag(MiniMarker?.some(option))

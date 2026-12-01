@@ -122,7 +122,7 @@ struct BattleStepStrip: View {
             if let activeSide {
                 SideBadge(side: activeSide)
                     .accessibilityLabel("Active side, \(activeSideName ?? activeSide.displayName)")
-                    .accessibilityValue((activeSide ?? .lanceB).rawValue)
+                    .accessibilityValue(activeSide.rawValue)
                     .accessibilityIdentifier("as.battle.activeSide")
             }
             Text(label)
