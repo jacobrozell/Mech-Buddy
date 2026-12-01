@@ -331,6 +331,7 @@ public enum MatchReducer {
                 throw MatchDomainError.cannotAttack("Unit cannot move")
             }
             try validateMovement(mode, unit: next.units[idx])
+            next.logBotMove(next.units[idx], recorded: mode)
             next.units[idx].movementMode = mode
 
         case .reviseMovement(let unitId, let mode):
@@ -416,7 +417,9 @@ public enum MatchReducer {
             next.deploymentAcknowledged = true
 
         case .resolveSATOR(let attack):
+            let before = next
             next = try applySATOR(next, attack)
+            next.logBotShot(attack, before: before)
 
         case .applyCritical(let unitId, let roll):
             guard let idx = next.units.firstIndex(where: { $0.id == unitId }) else {

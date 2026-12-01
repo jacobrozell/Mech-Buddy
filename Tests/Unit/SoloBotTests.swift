@@ -124,6 +124,39 @@ struct SoloBotTests {
         #expect(setup.limited(objectives: true, boards: true).sides[1].isBot)
     }
 
+    @Test("The event log records each bot move and shot with why, and says when the player overrules it")
+    func eventLog() throws {
+        var setup = PlaySetup.pickup()
+        setup.sides[1].controller = .bot
+        let units = [unit("Commando", side: .lanceA), unit("Wasp", sz: 1, mv: "16\"", tmm: 3, s: 1, m: 1)]
+        var session = try MatchReducer.reduce(MatchSession(ruleset: setup.ruleset), .startPlay(setup: setup, units: units))
+        session = try MatchReducer.reduce(session, .markTableReady)
+        session = try MatchReducer.reduce(session, .setInitiative(InitiativeRolls(
+            lanceA: DiceRoll2D6(die1: 6, die2: 5), lanceB: DiceRoll2D6(die1: 1, die2: 1))))
+        #expect(session.activeSide == .lanceB)
+        let wasp = session.units[1], commando = session.units[0]
+        let order = try #require(session.botMoveOrder(for: wasp))
+
+        let followed = try MatchReducer.reduce(session, .setMovementMode(unitId: wasp.id, mode: order.mode))
+        let line = try #require(followed.eventLog.last?.message)
+        #expect(line == "Bot: Wasp. \(order.text) (\(order.reason)).")
+
+        let overruled = try MatchReducer.reduce(session, .setMovementMode(unitId: wasp.id, mode: .standstill))
+        #expect(overruled.eventLog.last?.message.hasSuffix("Overruled: \(MovementMode.standstill.displayName).") == true)
+
+        session = try MatchReducer.reduce(session, .skipRemainingMoves)
+        session = try MatchReducer.reduce(session, .advancePhase)
+        let shot = SATORAttackCommand(attackerId: wasp.id, defenderId: commando.id, range: .short,
+                                      roll: DiceRoll2D6(die1: 1, die2: 1), attackerMove: .standstill, targetMove: .standstill)
+        session = try MatchReducer.reduce(session, .resolveSATOR(shot))
+        #expect(session.eventLog.last?.message == "Bot: Wasp shoots Commando (Biggest threat).")
+
+        let human = SATORAttackCommand(attackerId: commando.id, defenderId: wasp.id, range: .short,
+                                       roll: DiceRoll2D6(die1: 1, die2: 1), attackerMove: .standstill, targetMove: .standstill)
+        session = try MatchReducer.reduce(session, .resolveSATOR(human))
+        #expect(!session.eventLog.last!.message.hasPrefix("Bot:"))
+    }
+
     @Test("Overheat only on a good shot, within OV and the heat limit, never into shutdown")
     func overheat() {
         var hammer = unit("Warhammer", sz: 3, s: 4, m: 4, l: 2, ov: 1)

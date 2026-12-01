@@ -209,4 +209,24 @@ extension MatchSession {
         guard isBot(unit.side) else { return nil }
         return SoloBot.targets(for: unit, enemies: units, tuning: tuning).first
     }
+
+    /// Event log line for a bot move, before it's recorded: the order, why, and what the player tapped.
+    mutating func logBotMove(_ unit: MatchUnitState, recorded mode: MovementMode) {
+        guard let order = botMoveOrder(for: unit) else { return }
+        let outcome = mode == order.mode ? "" : " Overruled: \(mode.displayName)."
+        appendLog("Bot: \(unit.name). \(order.text) (\(order.reason)).\(outcome)")
+    }
+
+    /// Event log line for a bot attack: the pick and why, the overheat, or that the player chose another target.
+    mutating func logBotShot(_ attack: SATORAttackCommand, before: MatchSession) {
+        guard let attacker = before.units.first(where: { $0.id == attack.attackerId }),
+              let pick = before.botTarget(for: attacker),
+              let target = before.units.first(where: { $0.id == attack.defenderId }) else { return }
+        let heat = attack.overheatUsed > 0 ? " Overheat \(attack.overheatUsed)." : ""
+        if pick.unitID == target.id {
+            appendLog("Bot: \(attacker.name) shoots \(target.name) (\(pick.reason)).\(heat)")
+        } else {
+            appendLog("Bot: \(attacker.name) shoots \(target.name), not its pick \(pick.name).\(heat)")
+        }
+    }
 }
