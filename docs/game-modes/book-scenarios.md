@@ -159,11 +159,14 @@ For any game: 250 PV per side, and pick or roll one objective. Each objective's 
 | Fire Moth G | Dasher (Fire Moth) G | 35 | 1 | 30″ | 4 | 1/1 | 4/4/0 | 1 | CASE, OMNI |
 
 ## Classic: quick-start duels (QSR p. 11, ESS pp. 9–10)
+
+Sarna loadouts, box contents, and the Essentials force lines are in [remaining-scenarios-sources.md](remaining-scenarios-sources.md) (2026-12-01). Alpha Strike card numbers for the unchecked AGOAC backs are still not in the library.
+
 - **QSR training duel:** on Desert #1, GRF-1N Griffin (within 3 hexes of the south edge) vs WVR-6R Wolverine (north edge). Gunnery 4. Destroy the enemy; leaving the map counts as destroyed.
-- **ESS training duel:** on The Patchwork (The Reaches), ignoring the hardpacked gravel, CN9-A Centurion vs RFL-3N Rifleman.
-- **ESS Breakthrough:** damaged defenders try to get off the south edge, scored with victory points.
-  - Points: 2 for each attacker that exits, 1 for each defender destroyed, 3 for each attacker destroyed.
-  - The roster as extracted seems to be missing a 'Mech. The text mentions "both attackers" but lists only one, so it needs checking against the printed booklet.
+- **ESS training duel:** on The Patchwork (The Reaches), ignoring the hardpacked gravel. Defender CN9-A Centurion, within 2 hexes of the south edge. Attacker RFL-3N Rifleman, on the north edge. The winner of a 2D6 roll is the attacker and places second. A variation adds TDR-5S and WVR-6R as the defenders and keeps CN9-A and RFL-3N as the attackers.
+- **ESS Breakthrough:** same map and set-up. Defender CN9-A and RFL-3N, Gunnery 5, both start damaged (two location rolls on the Centurion, one on the Rifleman, 5 points each, head re-rolled). Attacker TDR-5S, Gunnery 5. The attacker leaves by the south edge.
+  - Points: the attacker scores 2 for each attacking ’Mech that exits and 1 for each defender destroyed. The defender scores 3 for each attacking ’Mech destroyed.
+  - The force line names one attacker. The victory sentence says “both attackers.” The booklet does not name a second one. Play the printed force line until the owner adds one.
 
 ## How these fit the app
 

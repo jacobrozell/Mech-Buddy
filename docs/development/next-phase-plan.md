@@ -71,11 +71,11 @@ New rules, built once in Domain so Classic can reuse them:
 - 'Mechs that enter on a later turn
 - carrying survivors and their damage into the next game (the campaign link)
 
-Scenarios, in a new section of the mission path:
-1. **Final Exam** (pp. 45–46): mirrored 4 vs 4. All four cards checked (CPLT-C1, LCT-1V, COM-2D, SHD-2H). The second roster waits on TDR-5SE, WVR-6R, COM-3A, GRF-1N and LCT-1E checks.
-2. **Trial by Fire** (pp. 46–47): damaged BLR-1G against WVR-6M, LCT-1V and COM-3A; break out east. **COM-3A is unchecked.** Chase variation.
-3. **Divide and Conquer** (pp. 47–48): split defender with −2 initiative. **CPLT-K2, TDR-5SE, COM-3A and GRF-1N are unchecked.** Campaign link from Final Exam.
-4. **Essentials Breakthrough** (pp. 9–10): first confirm the missing attacker in the printed booklet.
+Scenarios, in a new section of the mission path. Classic loadouts and the Essentials force lines are in [remaining-scenarios-sources.md](../game-modes/remaining-scenarios-sources.md) (Sarna, 2026-12-01). Those pages do not include Alpha Strike card numbers, so the unchecked faces stay unchecked.
+1. **Final Exam** (pp. 45–46): mirrored 4 vs 4. All four cards checked (CPLT-C1, LCT-1V, COM-2D, SHD-2H). The second roster still needs Alpha Strike numbers for TDR-5SE, WVR-6R, COM-3A, GRF-1N, and LCT-1E. Sarna confirms each of those is a printed card back in the A Game of Armored Combat box. The library has no GRF-1N face yet.
+2. **Trial by Fire** (pp. 46–47): damaged BLR-1G against WVR-6M, LCT-1V, and COM-3A; break out east. **COM-3A is unchecked.** Its Classic loadout is in the sources note. Chase variation.
+3. **Divide and Conquer** (pp. 47–48): split defender with −2 initiative. **CPLT-K2, TDR-5SE, COM-3A, and GRF-1N are unchecked.** Classic loadouts are in the sources note. Campaign link from Final Exam.
+4. **Essentials Breakthrough** (pp. 9–10): the printed force line is one attacker, TDR-5S, against CN9-A and RFL-3N. The victory sentence says “both attackers” and does not name the second. Play the printed line until the owner adds one.
 
 Planetary conditions (Full Moon Night, Strong Gale, p. 48) are Classic numbers; an Alpha Strike version needs an owner decision on the conversion before it's built.
 
@@ -96,6 +96,6 @@ Likely reuse: the bot's short shot flow for enemy attacks, team controller tags 
 ## Owner questions
 
 - Add the Commander's Edition and Aces rulebooks to `ongoing/` (blocks sections 2 and 5).
-- Check the unchecked AGOAC cards on the MUL (blocks most of section 4).
+- Check the unchecked AGOAC cards on the MUL (blocks Alpha Strike builds of section 4). Sarna was read 2026-12-01 and has the Classic loadouts only. See [remaining-scenarios-sources.md](../game-modes/remaining-scenarios-sources.md).
 - ~~Bot dice~~: the app always rolls for the bot (owner, 2026-11-30).
 - Planetary conditions in Alpha Strike: convert them, or keep them for Classic?
