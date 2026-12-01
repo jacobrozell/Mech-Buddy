@@ -14,6 +14,8 @@ public enum ReleaseFlag: String, CaseIterable, Sendable {
     case playObjectives
     /// Terrain board builder and the board in setup, table setup and battle (PlayModeSpec § 16, PM12). Off = mat or mapsheets with generated zones only.
     case playBoards
+    /// A bot side in setup and its order cards in battle (next-phase plan § 3). Off = every side is human.
+    case playSoloBot
     case physicalOvWithdrawal
     case classicComingSoonEntry
     case classicPlayTools
@@ -42,7 +44,7 @@ public struct ReleaseSurface: ReleaseSurfaceProviding, Sendable {
             return true
         case .tipJar:
             return false
-        case .fullLancesScenario, .playMode, .playModeMultiSide, .playObjectives, .playBoards, .physicalOvWithdrawal,
+        case .fullLancesScenario, .playMode, .playModeMultiSide, .playObjectives, .playBoards, .playSoloBot, .physicalOvWithdrawal,
              .classicPlayTools, .mulNetworkFetch, .matchHistory:
             return isFullProductSurface
         }

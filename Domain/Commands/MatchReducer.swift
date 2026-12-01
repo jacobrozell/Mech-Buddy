@@ -142,7 +142,7 @@ public enum MatchReducer {
                 scenarioId: nil,
                 ruleset: setup.ruleset,
                 sides: setup.sides.map { side in
-                    var fresh = MatchSide(id: side.id, name: side.name, players: side.players, homeEdge: side.homeEdge)
+                    var fresh = MatchSide(id: side.id, name: side.name, players: side.players, homeEdge: side.homeEdge, controller: side.controller)
                     fresh.name = side.label
                     return fresh
                 },

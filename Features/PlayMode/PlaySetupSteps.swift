@@ -17,6 +17,7 @@ struct PlaySidesStep: View {
     private var twoColumnPresets: Bool { verticalSizeClass == .compact && !dynamicTypeSize.isAccessibilitySize }
 
     private var multiSide: Bool { dependencies.releaseSurface.isEnabled(.playModeMultiSide) }
+    private var soloBot: Bool { dependencies.releaseSurface.isEnabled(.playSoloBot) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: TMSpace.xl) {
@@ -160,17 +161,34 @@ struct PlaySidesStep: View {
                 .textInputAutocapitalization(.words)
                 .accessibilityLabel("\(side.wrappedValue.id.displayName) name")
                 .accessibilityIdentifier("as.play.setup.side.\(letter)")
-                ForEach(side.wrappedValue.players.indices, id: \.self) { index in
-                    TextField("Player \(index + 1) name (optional)", text: Binding(
-                        get: { side.wrappedValue.players.indices.contains(index) ? side.wrappedValue.players[index] : "" },
-                        set: { if side.wrappedValue.players.indices.contains(index) { side.wrappedValue.players[index] = String($0.prefix(20)) } }
-                    ))
-                    .textFieldStyle(.roundedBorder)
-                    .textInputAutocapitalization(.words)
-                    .accessibilityIdentifier("as.play.setup.side.\(letter).player.\(index + 1)")
+                if soloBot && side.wrappedValue.players.count == 1 {
+                    botToggle(side)
+                }
+                if !side.wrappedValue.isBot {
+                    ForEach(side.wrappedValue.players.indices, id: \.self) { index in
+                        TextField("Player \(index + 1) name (optional)", text: Binding(
+                            get: { side.wrappedValue.players.indices.contains(index) ? side.wrappedValue.players[index] : "" },
+                            set: { if side.wrappedValue.players.indices.contains(index) { side.wrappedValue.players[index] = String($0.prefix(20)) } }
+                        ))
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("as.play.setup.side.\(letter).player.\(index + 1)")
+                    }
                 }
             }
         }
+    }
+
+    /// At least one side stays human; the app rolls the bot's dice [HOUSE].
+    private func botToggle(_ side: Binding<MatchSide>) -> some View {
+        let others = setup.sides.filter { $0.id != side.wrappedValue.id }
+        return Toggle("Bot plays this side", isOn: Binding(
+            get: { side.wrappedValue.isBot },
+            set: { side.wrappedValue.controller = $0 ? .bot : .human }
+        ))
+        .font(TMFont.detail)
+        .disabled(!side.wrappedValue.isBot && others.allSatisfy(\.isBot))
+        .accessibilityIdentifier("as.play.setup.side.\(side.wrappedValue.id.letter).bot")
     }
 }
 

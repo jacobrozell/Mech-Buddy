@@ -8,6 +8,12 @@ public enum TableEdge: String, Codable, Sendable, CaseIterable {
     case east
 }
 
+/// Who makes a side's choices. A bot side's orders come from `SoloBot`; the app rolls its dice [HOUSE].
+public enum SideController: String, Codable, Sendable, CaseIterable {
+    case human
+    case bot
+}
+
 /// One side in a match (PlayModeSpec § 12). A team is one side (QSR p. 13).
 /// Missions always have Side A and Side B with default names.
 public struct MatchSide: Codable, Sendable, Equatable, Identifiable {
@@ -21,6 +27,7 @@ public struct MatchSide: Codable, Sendable, Equatable, Identifiable {
     public var isOut: Bool
     public var outOnTurn: Int?
     public var conceded: Bool
+    public var controller: SideController
 
     public init(
         id: SideId,
@@ -29,7 +36,8 @@ public struct MatchSide: Codable, Sendable, Equatable, Identifiable {
         homeEdge: TableEdge? = nil,
         isOut: Bool = false,
         outOnTurn: Int? = nil,
-        conceded: Bool = false
+        conceded: Bool = false,
+        controller: SideController = .human
     ) {
         self.id = id
         self.name = name ?? id.displayName
@@ -38,10 +46,11 @@ public struct MatchSide: Codable, Sendable, Equatable, Identifiable {
         self.isOut = isOut
         self.outOnTurn = outOnTurn
         self.conceded = conceded
+        self.controller = controller
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, players, homeEdge, isOut, outOnTurn, conceded
+        case id, name, players, homeEdge, isOut, outOnTurn, conceded, controller
     }
 
     public init(from decoder: Decoder) throws {
@@ -53,7 +62,10 @@ public struct MatchSide: Codable, Sendable, Equatable, Identifiable {
         isOut = try container.decodeIfPresent(Bool.self, forKey: .isOut) ?? false
         outOnTurn = try container.decodeIfPresent(Int.self, forKey: .outOnTurn)
         conceded = try container.decodeIfPresent(Bool.self, forKey: .conceded) ?? false
+        controller = try container.decodeIfPresent(SideController.self, forKey: .controller) ?? .human
     }
+
+    public var isBot: Bool { controller == .bot }
 
     /// The name to show: what the players typed, or "Side A" when it is blank.
     public var label: String {

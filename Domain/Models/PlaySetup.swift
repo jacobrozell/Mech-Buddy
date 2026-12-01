@@ -431,14 +431,15 @@ public struct PlaySetup: Codable, Sendable, Equatable {
 
     /// The setup as a build with these release flags can play it (§ 16): a saved draft or last setup may come from a
     /// build with more switched on. Objectives off = last side standing; boards off = the mat or mapsheets. Sides
-    /// are not trimmed here (the home screen hides a setup it can't open, § 16).
-    public func limited(objectives: Bool, boards: Bool) -> PlaySetup {
+    /// are not trimmed here (the home screen hides a setup it can't open, § 16). Bots off = every side is human.
+    public func limited(objectives: Bool, boards: Bool, bots: Bool = true) -> PlaySetup {
         var copy = self
         if !objectives {
             copy.objective = nil
             copy.sideObjectives = [:]
         }
         if !boards { copy.battlefield.board = nil }
+        if !bots { for index in copy.sides.indices { copy.sides[index].controller = .human } }
         return copy
     }
 

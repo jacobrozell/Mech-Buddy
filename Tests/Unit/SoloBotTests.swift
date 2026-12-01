@@ -107,6 +107,23 @@ struct SoloBotTests {
         #expect(SoloBot.targets(for: attacker, enemies: [quick, slow]).map(\.name) == ["Griffin", "Wraith"])
     }
 
+    @Test("A bot side survives into the match; old saves are human; the flag off makes every side human")
+    func controller() throws {
+        let old = #"{"id":"lanceB","name":"Side B","players":[""]}"#
+        #expect(try JSONDecoder().decode(MatchSide.self, from: Data(old.utf8)).controller == .human)
+
+        var setup = PlaySetup.pickup()
+        setup.sides[1].controller = .bot
+        let units = setup.sides.map { unit("\($0.id.letter)", side: $0.id) }
+        let session = try MatchReducer.reduce(MatchSession(ruleset: setup.ruleset), .startPlay(setup: setup, units: units))
+        #expect(session.sides.map(\.isBot) == [false, true])
+        let decoded = try JSONDecoder().decode(MatchSession.self, from: JSONEncoder().encode(session))
+        #expect(decoded.sides[1].isBot)
+
+        #expect(setup.limited(objectives: true, boards: true, bots: false).sides.allSatisfy { !$0.isBot })
+        #expect(setup.limited(objectives: true, boards: true).sides[1].isBot)
+    }
+
     @Test("Overheat only on a good shot, within OV and the heat limit, never into shutdown")
     func overheat() {
         var hammer = unit("Warhammer", sz: 3, s: 4, m: 4, l: 2, ov: 1)

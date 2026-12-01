@@ -103,7 +103,8 @@ final class PlayMatchCoordinator {
         if let pending = pendingPlay {
             let setup = pending.limited(
                 objectives: dependencies.releaseSurface.isEnabled(.playObjectives),
-                boards: dependencies.releaseSurface.isEnabled(.playBoards)
+                boards: dependencies.releaseSurface.isEnabled(.playBoards),
+                bots: dependencies.releaseSurface.isEnabled(.playSoloBot)
             )
             store.startPlay(setup, library: dependencies.cardLibrary, replaceActive: replaceActive)
             guard store.session != nil else {

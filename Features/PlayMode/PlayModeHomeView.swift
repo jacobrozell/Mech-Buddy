@@ -149,7 +149,8 @@ struct PlayModeHomeView: View {
     private func available(_ setup: PlaySetup) -> PlaySetup {
         setup.limited(
             objectives: dependencies.releaseSurface.isEnabled(.playObjectives),
-            boards: dependencies.releaseSurface.isEnabled(.playBoards)
+            boards: dependencies.releaseSurface.isEnabled(.playBoards),
+            bots: dependencies.releaseSurface.isEnabled(.playSoloBot)
         )
     }
 
