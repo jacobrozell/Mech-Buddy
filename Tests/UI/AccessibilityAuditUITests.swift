@@ -72,7 +72,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     /// Heuristic types that report but never fail (see the header).
-    private let reportOnly: Set<XCUIAccessibilityAuditType> = [.contrast, .dynamicType, .textClipped]
+    private let reportOnly: XCUIAccessibilityAuditType = [.contrast, .dynamicType, .textClipped]
 
     @MainActor
     private func audit(_ app: XCUIApplication, _ name: String) {
@@ -160,15 +160,23 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(element(app, "as.play.setup.sides").waitForExistence(timeout: 10))
         assertContentRoom(app, tag: tag, step: "sides")
         audit(app, "setup-1-sides-\(tag)")
-        tap(app.buttons["as.play.setup.preset.1v1v1v1"].exists ? app.buttons["as.play.setup.preset.1v1v1v1"] : app.buttons["as.play.setup.preset.1v1"])
+        // Four sides at default size; two at the largest text (the side picker alone fills the screen there).
+        let largeText = app.launchArguments.contains(largest)
+        let preset = app.buttons[largeText ? "as.play.setup.preset.1v1" : "as.play.setup.preset.1v1v1v1"]
+        scrollUntilHittable(app, preset)
+        tap(preset)
         tap(app.buttons["as.play.setup.continue"])
         XCTAssertTrue(element(app, "as.play.setup.size").waitForExistence(timeout: 10))
         audit(app, "setup-2-size-\(tag)")
         tap(app.buttons["as.play.setup.continue"])
         XCTAssertTrue(element(app, "as.play.setup.forces").waitForExistence(timeout: 10))
         audit(app, "setup-3-forces-empty-\(tag)")
-        for (index, letter) in ["A", "B", "C", "D"].enumerated() {
-            if index > 0 { tap(app.buttons["as.play.setup.forces.side.\(letter)"]) }
+        for (index, letter) in (largeText ? ["A", "B"] : ["A", "B", "C", "D"]).enumerated() {
+            if index > 0 {
+                let sideTab = app.buttons["as.play.setup.forces.side.\(letter)"]
+                scrollUntilHittable(app, sideTab)
+                tap(sideTab)
+            }
             addCard(app, side: letter, card: "locust-lct-7v", search: "Locust", auditName: index == 0 ? "setup-3-unit-picker-\(tag)" : nil)
         }
         audit(app, "setup-3-forces-\(tag)")
@@ -370,7 +378,13 @@ final class AccessibilityAuditUITests: XCTestCase {
     @MainActor
     private func scrollUntilHittable(_ app: XCUIApplication, _ element: XCUIElement) {
         var tries = 0
-        while !(element.exists && element.isHittable) && tries < 12 { app.swipeUp(); tries += 1 }
+        // "Hittable" is not enough: a button under the Continue dock still reports hittable.
+        func clear() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            let dock = app.buttons["as.play.setup.continue"]
+            return !dock.exists || element.frame.maxY <= dock.frame.minY
+        }
+        while !clear() && tries < 14 { app.swipeUp(); tries += 1 }
     }
 
     @MainActor
@@ -384,9 +398,13 @@ final class AccessibilityAuditUITests: XCTestCase {
             try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("picker-no-search.png"))
         }
         tap(field)
-        field.typeText(search)
+        field.typeText(search + "\n")
         let row = app.buttons["as.play.setup.unitPicker.card.\(card)"]
-        XCTAssertTrue(row.waitForExistence(timeout: 12), "Card \(card) missing")
+        // Lazy list at large text: the first result starts below the search, filters and card-entry rows.
+        var found = row.waitForExistence(timeout: 6)
+        var swipes = 0
+        while !found && swipes < 10 { app.swipeUp(); swipes += 1; found = row.exists }
+        XCTAssertTrue(found, "Card \(card) missing")
         if let auditName { audit(app, auditName) }
         scrollUntilHittable(app, row)
         row.tap()
