@@ -166,7 +166,7 @@
       "attack": "Partial cover, as hills.",
       "choices": "2 small buildings = 1 choice",
       "pages": "pp. 10, 28",
-      "note": "The app has no building damage until Clash of Steel rules arrive in Play. Buildings block sight and slow movement; the app doesn’t track their damage yet."
+      "note": "Buildings block sight and slow movement. To track their damage, use the board’s buildings in the Rules step."
     },
     {
       "id": "building-large",
@@ -183,7 +183,7 @@
       "attack": "Partial cover, as hills.",
       "choices": "1 choice",
       "pages": "pp. 10, 28",
-      "note": "The app has no building damage until Clash of Steel rules arrive in Play. Buildings block sight and slow movement; the app doesn’t track their damage yet."
+      "note": "Buildings block sight and slow movement. To track their damage, use the board’s buildings in the Rules step."
     },
     {
       "id": "wall",

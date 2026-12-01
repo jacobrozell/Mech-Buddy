@@ -275,7 +275,7 @@ Size guidance, shown under the picker (`as.play.setup.mapAdvice`):
 
 For 3–4 sides **[HOUSE]**: each side picks 6 pieces; place in setup-roll order, one at a time; none inside a deployment zone; no piece within 4″ of another unless they form one woods area.
 
-Buildings are allowed as terrain for line of sight and movement cost the players work out, but the app tracks no damage for buildings drawn on a board (building rules from PM11 apply only to buildings added in the Rules step). Placing one shows: "Buildings block sight and slow movement. The app doesn't track their damage yet."
+Buildings are allowed as terrain for line of sight and movement cost the players work out. Building rules from PM11 apply to buildings in the Rules step; when the game's board has buildings, **Use the board's N buildings** (`as.play.setup.buildings.fromBoard`) copies them there with their name, class, CF and height, replacing the list.
 
 ### 5.5 Objective and rules
 

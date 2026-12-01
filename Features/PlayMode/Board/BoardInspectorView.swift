@@ -81,7 +81,7 @@ struct BoardInspectorView: View {
                         ForEach(BoardLayout.BuildingClass.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     .accessibilityIdentifier("as.board.inspector.class")
-                    Text("CF \(f.cf ?? (f.buildingClass ?? .medium).defaultCF). The app doesn’t track building damage from the board yet; this is for your reference (p. 28).")
+                    Text("CF \(f.cf ?? (f.buildingClass ?? .medium).defaultCF). To track its damage in battle, choose Use the board’s buildings in the Rules step (p. 28).")
                         .font(TMFont.detail)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

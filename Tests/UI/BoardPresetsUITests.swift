@@ -128,6 +128,31 @@ final class BoardPresetsUITests: XCTestCase {
     }
 
     @MainActor
+    func testBoardBuildingsBecomeTrackedBuildings() throws {
+        let app = launch()
+        goToBattlefield(app)
+        scrollTo(app.buttons["as.play.setup.board.build"], app)
+        tap(app.buttons["as.play.setup.board.build"])
+        tap(app.buttons["as.board.list"])
+        tap(app.buttons["as.board.pieceList.add"])
+        tap(app.buttons["as.board.pieceList.add.building-large"])
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons["as.board.pieceList.done"])
+        tap(app.buttons["as.board.done"])
+
+        tap(app.buttons["as.play.setup.continue"])
+        let use = app.buttons["as.play.setup.buildings.fromBoard"]
+        scrollTo(use, app)
+        XCTAssertTrue(use.label.contains("1 building"), use.label)
+        use.tap()
+        let remove = app.buttons["as.play.setup.buildings.remove.B1"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The board's building is not in the list")
+        XCTAssertEqual(remove.label, "Remove Building 1")
+        XCTAssertFalse(app.buttons["as.play.setup.buildings.remove.B2"].exists)
+        XCTAssertFalse(use.exists, "The button stays after the list matches the board")
+    }
+
+    @MainActor
     func testRandomTerrainFillsTheBoardAndUndoClearsIt() throws {
         let app = launch()
         let tabs = app.tabBars.firstMatch

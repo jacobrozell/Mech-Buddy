@@ -238,6 +238,25 @@ struct BoardSheetTests {
     }
 }
 
+@Suite("Board buildings as tracked buildings")
+struct BoardBuildingTests {
+    @Test("Each board building keeps its name, class, CF and height; other pieces are ignored")
+    func fromBoard() {
+        var named = BoardLayout.Feature(kind: .building, area: .init(x: 0, y: 0, width: 4, depth: 3))
+        named.name = "Factory"
+        named.buildingClass = .heavy
+        named.cf = 15
+        named.level = 4
+        let plain = BoardLayout.Feature(kind: .building, area: .init(x: 10, y: 0, width: 4, depth: 3))
+        let woods = BoardLayout.Feature(kind: .woods, area: .init(x: 20, y: 0, width: 5, depth: 5))
+        let tracked = BuildingState.fromBoard(board(features: [named, woods, plain]))
+        #expect(tracked.map(\.id) == ["B1", "B2"])
+        #expect(tracked[0].name == "Factory" && tracked[0].type == .heavy && tracked[0].cf == 15 && tracked[0].heightInches == 4)
+        #expect(tracked[1].name == "Building 2" && tracked[1].type == .medium && tracked[1].cf == 4 && tracked[1].heightInches == 2)
+        #expect(BuildingState.fromBoard(board(features: [woods])).isEmpty)
+    }
+}
+
 @Suite("Board follow-ups: objective tokens")
 struct BoardTokenTests {
     private func setup(objective: ObjectiveId?, sides: Int = 2) -> PlaySetup {
