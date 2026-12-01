@@ -48,6 +48,7 @@ struct PlaySetupFlowView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var setup: PlaySetup
     @State private var step: PlaySetupStep
@@ -65,7 +66,7 @@ struct PlaySetupFlowView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PlaySetupStepStrip(step: step, onSelect: { step = $0 })
+            PlaySetupStepStrip(step: step, isShort: isShortAccessibility, onSelect: { step = $0 })
             ScrollView {
                 content
                     .padding(TMSpace.lg)
@@ -180,11 +181,16 @@ struct PlaySetupFlowView: View {
             }
         }
         .padding(.horizontal, TMSpace.lg)
-        .padding(.vertical, TMSpace.sm)
+        .padding(.vertical, isShortAccessibility ? TMSpace.xs : TMSpace.sm)
+        // Landscape at an accessibility size: the dock button text stops at Accessibility 1 so the page keeps room.
+        .dynamicTypeSize(...(isShortAccessibility ? DynamicTypeSize.accessibility1 : DynamicTypeSize.accessibility5))
         .frame(maxWidth: verticalSizeClass == .compact ? 820 : 640)
         .frame(maxWidth: .infinity)
         .background(.bar)
     }
+
+    /// Landscape phone at an accessibility text size: nav bar, step strip and dock would leave about one line.
+    private var isShortAccessibility: Bool { verticalSizeClass == .compact && dynamicTypeSize.isAccessibilitySize }
 
     private var hasCollection: Bool {
         !(dependencies.preferences.collection?.isEmpty ?? true)
@@ -234,14 +240,18 @@ extension SideId: @retroactive Identifiable {
 /// "2 of 6 · Game size", with a dot per step. Earlier steps can be tapped.
 struct PlaySetupStepStrip: View {
     var step: PlaySetupStep
+    /// Landscape at an accessibility size: only the dots stay (the nav bar already names the step) so the page keeps its height.
+    var isShort = false
     var onSelect: (PlaySetupStep) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: TMSpace.xs) {
-            Text("\(step.rawValue + 1) of \(PlaySetupStep.allCases.count) · \(step.title)")
-                .font(TMFont.eyebrow)
-                .foregroundStyle(.secondary)
-                .textCase(.uppercase)
+            if !isShort {
+                Text("\(step.rawValue + 1) of \(PlaySetupStep.allCases.count) · \(step.title)")
+                    .font(TMFont.eyebrow)
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+            }
             HStack(spacing: TMSpace.xs) {
                 ForEach(PlaySetupStep.allCases) { item in
                     Button {
@@ -256,11 +266,13 @@ struct PlaySetupStepStrip: View {
                     .buttonStyle(.plain)
                     .disabled(item.rawValue >= step.rawValue)
                     .accessibilityLabel("Step \(item.rawValue + 1), \(item.title)")
+                    .accessibilityValue(item == step ? "Current step" : (item.rawValue < step.rawValue ? "Done" : ""))
+                    .accessibilityHint(item.rawValue < step.rawValue ? "Goes back to this step" : "")
                 }
             }
         }
         .padding(.horizontal, TMSpace.lg)
-        .padding(.vertical, TMSpace.sm)
+        .padding(.vertical, isShort ? TMSpace.xxs : TMSpace.sm)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("as.play.setup.steps")
     }

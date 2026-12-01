@@ -13,7 +13,7 @@ struct MechBuddyApp: App {
                 .environment(dependencies)
                 .environment(preferences)
                 .environment(\.hapticsEnabled, preferences.hapticsEnabled)
-                .tint(TMColor.signal)
+                .tint(TMColor.signalText)
                 .preferredColorScheme(preferences.theme.colorScheme)
                 .modelContainer(dependencies.modelContainer)
                 .onAppear { preferences.applyKeepScreenAwake() }
