@@ -10,6 +10,7 @@ Status legend: `[ ]` todo · `[x]` done
 - [ ] **App Store Connect:** age rating, and the "Data Not Collected" privacy label.
 - [ ] **Play at the table:** Ridge Line through Full Lances on 1.0.0 (2). Note issues in `ongoing/play-<date>/NOTES.md`.
 - [ ] Classic stays Coming soon until Classic Mission 1 ships.
+- [ ] **TestFlight 1.0.0 (4)** (2026-11-30): app work done in the PM10 release pass ([pm10-release-pass.md](pm10-release-pass.md), which has the checklist). Owner: decide the release flags, bump `CURRENT_PROJECT_VERSION` to 4, archive and upload.
 
 ## Uploading a build
 

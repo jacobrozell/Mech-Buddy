@@ -1,6 +1,8 @@
 # Mech Buddy — where we are (handoff for agents)
 
-**Read this after [AGENTS.md](../AGENTS.md) and before starting work.** It says what is built, where it lives, what the owner has decided, and what comes next. Last updated 2026-11-30 (landscape checklist and products catalog on `main`; 761 unit and 39 UI tests pass, 6 landscape screenshot tests skip unless `TEST_RUNNER_LANDSCAPE_DIR` is set). Update it whenever you finish a milestone.
+**Read this after [AGENTS.md](../AGENTS.md) and before starting work.** It says what is built, where it lives, what the owner has decided, and what comes next. Last updated 2026-11-30 (PM10 release pass, landscape warnings and compiler-warning fixes on `main`; 762 unit tests pass; 54 UI tests, 48 pass and 6 landscape screenshot tests skip unless `TEST_RUNNER_LANDSCAPE_DIR` is set). Update it whenever you finish a milestone.
+
+**Where we are (2026-11-30):** every PlayModeSpec milestone PM0–PM13 and the PM10 release pass are built. The app code is done for TestFlight build 4; what's left is mostly the owner's: decide the release flags, bump the build to 4 and upload, play the table tests, and check the 222 unchecked card faces (section 4). Agent work still open: the ⬜ rows in [landscape-checklist.md](landscape-checklist.md), the audit leftovers in [release/pm10-release-pass.md](release/pm10-release-pass.md), SwiftLint style warnings, and the "Not built" items in section 3 and [FUTURE-PLAN.md](FUTURE-PLAN.md).
 
 ## 1. Owner priorities
 
@@ -19,8 +21,8 @@
 | Core rules: SATOR, heat, crits, REAR, HT, physical, Forced Withdrawal, Skill PV, minimal damage 0*, water | Built and audited | `Domain/Engines/AlphaStrike/`, `Domain/Commands/MatchReducer.swift` |
 | Compact battle mode: coaching fades, one row per 'Mech, header in nav bar, one-row dock, slate armor pips | Built | `Features/Battle/`, `DesignSystem/Components/UnitCard.swift` (`UnitRowCard`), Settings → Coaching |
 | One-screen shot sheet | Built | `Features/Battle/CombatSolverSheet.swift` |
-| Map swap, map catalog, box contents (A Game of Armored Combat, Alpha Strike Box Set, Mercenaries) | Built | `Resources/Content/map-catalog.json`, `as-box-sets.json`, `Data/Collection/` |
-| Card library: 40 faces from the owner's two boxes, 21 checked | Built (PM2) | `as-card-library.json`, `Data/Content/CardLibraryDTO.swift` |
+| Map swap, map catalog, products catalog (84 box sets, ForcePacks and map packs; Force tab sections with search) | Built | `Resources/Content/map-catalog.json`, `as-box-sets.json`, `Data/Collection/` (`ProductSections.swift`) |
+| Card library: 243 faces (40 from the owner's two boxes, 203 from the products catalog); 21 checked, the rest have no stats until checked | Built (PM2, products catalog 2026-11-30) | `as-card-library.json`, `Data/Content/CardLibraryDTO.swift` |
 | Lore (read-only BattleTech history: overview, era detail, timeline) | Built; a "History" row at the bottom of the Rules tab (`as.lore.*` ids) | `Features/Lore/LoreViews.swift`, `Data/Content/LoreDTO.swift`, `Resources/Content/Lore/` |
 | Up to four sides in the domain (house rules labelled [HOUSE]) | Built (PM1); on screen behind `playModeMultiSide` (PM7) | `Domain/Models/MatchSide.swift`, `AlphaStrikePhaseEngine`, `VictoryEvaluator` |
 | Learn / Play tabs | Built (PM3) behind `playMode` | `App/RootTabView.swift`, `Features/Play/` |
@@ -29,7 +31,7 @@
 | Cohesion pass (polish): one `PlayHomeRow` / `PlayRowLabel` for Play list rows, `MatchSide.label`, `PlaySetup.limited(objectives:boards:)` strips objectives and boards a build has switched off from saved setups, delete confirmations for saved forces and cards | Built | `Features/PlayMode/PlayHomeRow.swift`, `Tests/Unit/PlayPolishSeamTests.swift` |
 | Play: 1 v 1 pickup game, six setup screens, standings, draft and last setup | Built (PM4) behind `playMode`; Battlefield Support option built (PM11 slice 1: `PlayRules.battlefieldSupport`, `as.play.setup.support`, `startPlay` makes `boxRules`) | `Features/Play/` (setup flow), `MatchSession.play` (`PlaySetup`) |
 
-**Release flag:** `playMode` (`Support/Release/ReleaseSurface.swift`) is off in Release and on with the `-enable_full_product_surface` launch argument. With it off the app shows four tabs and the old mission path, exactly as TestFlight 1.0.0 (3).
+**Release flags:** `playMode`, `playModeMultiSide`, `playObjectives` and `playBoards` (`Support/Release/ReleaseSurface.swift`) are all off in Release and on with the `-enable_full_product_surface` launch argument (which still works in Release builds; owner decision pending). With them off the app shows four tabs and the old mission path, exactly as TestFlight 1.0.0 (3). PM10 recommends turning `playMode` on for build 4; see section 4.
 
 ## 3. Next work, in order
 
@@ -80,7 +82,7 @@ From [FUTURE-PLAN.md](FUTURE-PLAN.md) §8 and §1. Check the spec's § 19 for ea
 ## 6. How to work in this repo
 
 - **Project file:** `MechBuddy.xcodeproj` is generated and untracked. Run `xcodegen generate` after adding files or after merging a branch that adds files.
-- **Tests:** `xcodebuild -scheme MechBuddyCI -destination 'platform=iOS Simulator,name=iPhone 17' test` (unit, 547 on 2026-11-27) and `-scheme MechBuddyUI` (UI tests: Ridge Line, Clash of Steel, Play shell ×2, Play pickup game, four-side preset and roster, objectives ×2, saved forces, board builder ×4, board presets ×3). If several simulators share a name, pass `id=<udid>`; don't run two xcodebuild test runs into one derived-data path. Use your own `-derivedDataPath` when several agents build at once. **Run the UI suite on an iPhone 17-size simulator or larger**: on the iPhone 17e the Clash of Steel and Play pickup UI tests fail because controls sit off-screen.
+- **Tests:** `xcodebuild -scheme MechBuddyCI -destination 'platform=iOS Simulator,name=iPhone 17' test` (unit, 762 on 2026-11-30; Swift Testing prints "Test run with N tests", ignore XCTest's "Executed 0 tests") and `-scheme MechBuddyUI` (54 UI tests in `Tests/UI/`, about 40 minutes: missions, Play setup and battle, multi-side, objectives, saved forces, boards, onboarding, screens, landscape, and `AccessibilityAuditUITests`). The full UI suite needs a lightly loaded Mac: check `uptime` first. If xcodebuild hangs after a failure in `simctl diagnose`, kill that process. For landscape screenshots use `xcrun simctl io <udid> screenshot` (XCUIScreenshot comes out unrotated) and `scripts/landscape-run.sh`. If several simulators share a name, pass `id=<udid>`; don't run two xcodebuild test runs into one derived-data path. Use your own `-derivedDataPath` when several agents build at once. **Run the UI suite on an iPhone 17-size simulator or larger**: on the iPhone 17e the Clash of Steel and Play pickup UI tests fail because controls sit off-screen.
 - **Parallel agents:** each works in its own git worktree (`git worktree add ../MechBuddy-wt-<name> -b <branch> main`), its own simulator and its own derived data, with a list of files it must not touch. Commit often ("WIP …:" prefixes) so usage limits don't lose work. The coordinator reviews, merges with `--no-ff`, re-runs both suites on `main`, then removes the worktree.
 - **Debug launch arguments:** `-ui_testing` (in-memory store), `-reset_state`, `-skip_onboarding`, `-open_rules`, `-enable_full_product_surface`, DEBUG `-open_mission <id>` and `-debug_damage`.
 - **Never** rename or remove an accessibility identifier; add new ones beside old ones (UI tests depend on them).

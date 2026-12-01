@@ -1,6 +1,6 @@
 # Mech Buddy roadmap
 
-The single starting point for future work. Each item links to the doc that holds its details. Last updated 2026-11-26.
+The single starting point for future work. Each item links to the doc that holds its details. Last updated 2026-11-30.
 
 **Current state for agents:** [STATUS.md](STATUS.md) — what is built, owner priorities and the next milestones.
 
