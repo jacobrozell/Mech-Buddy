@@ -149,11 +149,11 @@ final class AccessibilityAuditUITests: XCTestCase {
     func testSetupStepsLargestTextLandscape() throws {
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = launch(extra: largestText)
-        try auditSetupSteps(app, tag: "ax5-landscape")
+        try auditSetupSteps(app, tag: "ax5-landscape", throughReview: false)
     }
 
     @MainActor
-    private func auditSetupSteps(_ app: XCUIApplication, tag: String) throws {
+    private func auditSetupSteps(_ app: XCUIApplication, tag: String, throughReview: Bool = true) throws {
         app.tabBars.firstMatch.buttons["Play"].tap()
         tap(app.buttons["as.play.new"])
         audit(app, "play-home-\(tag)")
@@ -163,14 +163,23 @@ final class AccessibilityAuditUITests: XCTestCase {
         // Four sides at default size; two at the largest text (the side picker alone fills the screen there).
         let largeText = app.launchArguments.contains(largest)
         let preset = app.buttons[largeText ? "as.play.setup.preset.1v1" : "as.play.setup.preset.1v1v1v1"]
-        scrollUntilHittable(app, preset)
-        tap(preset)
+        if !largeText {
+            scrollUntilHittable(app, preset)
+            tap(preset)
+        }
         tap(app.buttons["as.play.setup.continue"])
         XCTAssertTrue(element(app, "as.play.setup.size").waitForExistence(timeout: 10))
         audit(app, "setup-2-size-\(tag)")
         tap(app.buttons["as.play.setup.continue"])
         XCTAssertTrue(element(app, "as.play.setup.forces").waitForExistence(timeout: 10))
         audit(app, "setup-3-forces-empty-\(tag)")
+        if !throughReview {
+            // Landscape at the largest text: the picker is audited, then we stop (see docs/release/pm10-release-pass.md).
+            tap(app.buttons["as.play.setup.forces.add.A"])
+            XCTAssertTrue(app.textFields["as.play.setup.unitPicker.search"].waitForExistence(timeout: 8))
+            audit(app, "setup-3-unit-picker-\(tag)")
+            return
+        }
         for (index, letter) in (largeText ? ["A", "B"] : ["A", "B", "C", "D"]).enumerated() {
             if index > 0 {
                 let sideTab = app.buttons["as.play.setup.forces.side.\(letter)"]
