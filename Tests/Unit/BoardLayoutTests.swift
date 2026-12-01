@@ -352,6 +352,61 @@ struct BoardEditorTests {
         #expect(file.notes.contains { $0.contains("D27") })
     }
 
+    @Test("Layer order: front and back are one undo step each; ends are no-ops")
+    func layerOrder() throws {
+        let file = try palette()
+        var editor = editor()
+        let hill = editor.add(try #require(file.item("hill")), centredAt: 24, 24)
+        let woods = editor.add(try #require(file.item("woods")), centredAt: 24, 24)
+        #expect(BoardRules.hit(editor.board.features, at: .init(x: 24, y: 24)) == 1)
+
+        editor.sendToBack(woods)
+        #expect(editor.board.features.map(\.id) == [woods, hill])
+        editor.undo()
+        #expect(editor.board.features.map(\.id) == [hill, woods])
+        editor.bringToFront(hill)
+        #expect(editor.board.features.map(\.id) == [woods, hill])
+
+        let undoable = editor.canUndo
+        editor.bringToFront(hill)
+        editor.sendToBack(woods)
+        #expect(editor.board.features.map(\.id) == [woods, hill])
+        #expect(editor.canUndo == undoable)
+    }
+
+    @Test("Shape: woods, hills, water, rough and rubble switch; trees, buildings and walls don't")
+    func shapeChoice() throws {
+        let file = try palette()
+        var editor = editor()
+        let woods = editor.add(try #require(file.item("woods")), centredAt: 24, 24)
+        editor.setShape(woods, .rect)
+        #expect(editor.feature(woods)?.drawnShape == .rect)
+        editor.undo()
+        #expect(editor.feature(woods)?.drawnShape == .ellipse)
+
+        let building = editor.add(try #require(file.item("building-large")), centredAt: 10, 10)
+        editor.setShape(building, .ellipse)
+        #expect(editor.feature(building)?.drawnShape == .rect)
+    }
+
+    @Test("A tapped-in piece goes to the centre, then the nearest open spot")
+    func openCentre() throws {
+        let woods = try #require(try palette().item("woods"))
+        var editor = editor()
+        #expect(editor.openCentre(for: woods) == .init(x: 24, y: 24))
+        editor.add(woods, centredAt: 24, 24)
+        let next = editor.openCentre(for: woods)
+        #expect(next != .init(x: 24, y: 24))
+        let spot = BoardLayout.Rect(x: next.x - 2.5, y: next.y - 2.5, width: 5, depth: 5)
+        #expect(!editor.board.features.contains { BoardRules.bounds(of: $0).overlaps(spot) })
+        #expect(abs(next.x - 24) + abs(next.y - 24) <= 6)
+
+        var full = BoardEditor(board: BoardLayout(width: 12, depth: 12))
+        full.add(try #require(try palette().item("woods-strip")), centredAt: 6, 6)
+        full.resize(try #require(full.board.features.first?.id), width: 12, depth: 12)
+        #expect(full.openCentre(for: woods) == .init(x: 6, y: 6))
+    }
+
     @Test("Add, move, rotate, resize, delete and undo")
     func editingAndUndo() throws {
         let woods = try #require(try palette().item("woods"))

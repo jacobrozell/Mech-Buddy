@@ -39,12 +39,12 @@ struct BoardPieceListView: View {
             .navigationTitle("Pieces")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: SheetRoute.self) { route in
-                BoardSheetInspectorView(model: model, index: route.index)
+                BoardSheetInspectorView(model: model, index: route.index, popsOnDelete: true)
                     .navigationTitle("Mapsheet")
                     .navigationBarTitleDisplayMode(.inline)
             }
             .navigationDestination(for: UUID.self) { id in
-                BoardInspectorView(model: model, pieceID: id)
+                BoardInspectorView(model: model, pieceID: id, popsOnDelete: true)
                     .navigationTitle("Piece")
                     .navigationBarTitleDisplayMode(.inline)
             }

@@ -214,6 +214,28 @@ struct BoardSheetTests {
         #expect(again.board.sheets[0].rotation == 90)
         #expect(again.board.sheets[0].area.width == 17)
     }
+
+    @Test("Adding takes the first free grid slot on the table, then past it; removing undoes")
+    func addAndRemove() {
+        var editor = BoardEditor(board: board(width: 44, depth: 34, sheets: [sheet("Grassland #1", x: 0, y: 0)]))
+        #expect(editor.addSheet(named: "Desert #1") == 1)
+        #expect(editor.board.sheets[1] == sheet("Desert #1", x: 22, y: 0))
+        editor.addSheet(named: "Desert #2")
+        editor.addSheet(named: "Desert #3")
+        #expect(editor.board.sheets.map(\.area.x) == [0, 22, 0, 22])
+        #expect(editor.board.sheets.map(\.area.y) == [0, 0, 17, 17])
+        editor.addSheet(named: "City #1")
+        #expect(editor.board.sheets[4].area.x == 44 && editor.board.sheets[4].area.y == 0)
+        #expect(BoardRules.sheetsOffTable(editor.board) == [4])
+
+        editor.removeSheet(0)
+        #expect(editor.board.sheets.count == 4)
+        #expect(editor.board.sheets.first?.name == "Desert #1")
+        _ = editor.undo()
+        #expect(editor.board.sheets.first?.name == "Grassland #1")
+        editor.removeSheet(9)
+        #expect(editor.board.sheets.count == 5)
+    }
 }
 
 @Suite("Board follow-ups: objective tokens")

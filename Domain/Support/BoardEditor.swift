@@ -112,6 +112,28 @@ public struct BoardEditor: Sendable, Equatable {
 
     public func feature(_ id: UUID) -> BoardLayout.Feature? { index(of: id).map { board.features[$0] } }
 
+    /// Where a tapped-in piece goes: the table's centre, or the nearest spot on a 3″ grid around it that overlaps
+    /// no piece. The centre when the table is full.
+    public func openCentre(for item: TerrainPaletteItem) -> BoardLayout.Point {
+        let w = min(item.width, board.width)
+        let d = min(item.depth, board.depth)
+        let centre = BoardLayout.Point(x: board.width / 2, y: board.depth / 2)
+        let taken = board.features.map(BoardRules.bounds(of:))
+        let step = 3.0
+        let reach = Int(max(board.width, board.depth) / step)
+        var offsets: [(dx: Double, dy: Double)] = []
+        for i in -reach...reach {
+            for j in -reach...reach { offsets.append((Double(i) * step, Double(j) * step)) }
+        }
+        offsets.sort { a, b in a.dx * a.dx + a.dy * a.dy < b.dx * b.dx + b.dy * b.dy }
+        for (dx, dy) in offsets {
+            let spot = BoardLayout.Rect(x: centre.x + dx - w / 2, y: centre.y + dy - d / 2, width: w, depth: d)
+            guard spot.x >= 0, spot.y >= 0, spot.maxX <= board.width, spot.maxY <= board.depth else { continue }
+            if !taken.contains(where: { $0.overlaps(spot) }) { return spot.center }
+        }
+        return centre
+    }
+
     /// Adds a palette piece centred at (x, y) and returns its id.
     @discardableResult
     public mutating func add(_ item: TerrainPaletteItem, centredAt x: Double, _ y: Double, snap: BoardSnap = .whole) -> UUID {
@@ -208,6 +230,23 @@ public struct BoardEditor: Sendable, Equatable {
     public mutating func delete(_ id: UUID) {
         guard let i = index(of: id) else { return }
         apply { _ = $0.features.remove(at: i) }
+    }
+
+    /// Later pieces draw on top and are hit first, so layer order is array order.
+    public mutating func bringToFront(_ id: UUID) {
+        guard let i = index(of: id), i < board.features.count - 1 else { return }
+        apply { $0.features.append($0.features.remove(at: i)) }
+    }
+
+    public mutating func sendToBack(_ id: UUID) {
+        guard let i = index(of: id), i > 0 else { return }
+        apply { $0.features.insert($0.features.remove(at: i), at: 0) }
+    }
+
+    /// Round or rectangle, for the kinds that come in both (woods, hill, water, rough, rubble).
+    public mutating func setShape(_ id: UUID, _ shape: BoardLayout.Shape) {
+        guard let i = index(of: id), board.features[i].kind.hasShapeChoice else { return }
+        apply { $0.features[i].shape = shape }
     }
 
     /// Resets the zone sets to the § 6.4 rule for the table.

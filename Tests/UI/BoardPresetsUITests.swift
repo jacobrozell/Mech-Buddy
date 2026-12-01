@@ -127,6 +127,38 @@ final class BoardPresetsUITests: XCTestCase {
         XCTAssertTrue(row.label.contains("1 piece"), row.label)
     }
 
+    @MainActor
+    func testAddAndRemoveAMapsheetInTheBuilder() throws {
+        let app = launch()
+        let tabs = app.tabBars.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20))
+        tabs.buttons["Play"].tap()
+        tap(app.buttons["as.play.boards"])
+        tap(app.buttons["as.play.board.new"])
+        tap(app.buttons.matching(identifier: "as.play.board.new.48x36").firstMatch)
+        XCTAssertTrue(element(app, "as.board.editor").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "as.board.sheet.0").exists)
+
+        tap(app.buttons["as.board.options"])
+        tap(app.buttons["as.board.addSheet"])
+        XCTAssertTrue(element(app, "as.board.addSheet.list").waitForExistence(timeout: 5))
+        let search = app.searchFields.firstMatch
+        tap(search)
+        search.typeText("River valley")
+        tap(app.buttons.matching(NSPredicate(format: "identifier == 'as.board.addSheet.map' AND label == 'River valley'")).firstMatch)
+
+        XCTAssertTrue(element(app, "as.board.sheet.0").waitForExistence(timeout: 5), "No mapsheet on the board")
+        let position = element(app, "as.board.sheet.inspector.position")
+        XCTAssertTrue(position.waitForExistence(timeout: 5), "The new sheet is not selected")
+        XCTAssertTrue(position.label.hasPrefix("22 × 17″, top left 0″"), position.label)
+
+        tap(app.buttons["as.board.sheet.inspector.remove"])
+        XCTAssertFalse(element(app, "as.board.sheet.0").waitForExistence(timeout: 2), "The sheet stayed")
+        XCTAssertTrue(element(app, "as.board.editor").exists, "Remove closed the editor")
+        tap(app.buttons["as.board.undo"])
+        XCTAssertTrue(element(app, "as.board.sheet.0").waitForExistence(timeout: 5), "Undo did not bring the sheet back")
+    }
+
     // MARK: Helpers
 
     @MainActor

@@ -80,6 +80,14 @@ public struct BoardLayout: Codable, Sendable, Equatable {
 
         /// Terrain from the Quick-Start only (the palette's pieces); the token is a marker.
         public var isTerrain: Bool { self != .objectiveToken }
+
+        /// Kinds the palette offers both round and as a strip.
+        public var hasShapeChoice: Bool {
+            switch self {
+            case .woods, .hill, .water, .rough, .rubble: true
+            default: false
+            }
+        }
     }
 
     public enum Shape: String, Codable, Sendable {

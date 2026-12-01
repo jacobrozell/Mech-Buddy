@@ -11,9 +11,14 @@ struct BoardEditorView: View {
     @State private var canvasFrame: CGRect = .zero
     @State private var showInspectorSheet = false
     @State private var showSave = false
+    @State private var showAddSheet = false
+    @State private var pickedSheet: String?
+    /// iPhone portrait: the inspector sheet for the selected piece, opened from the selection bar.
+    @State private var showDetails = false
     /// False when the builder opens a saved board from the Boards list, which saves each change itself.
     private let canSave: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppDependencies.self) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -33,18 +38,31 @@ struct BoardEditorView: View {
             .navigationTitle("Build a board")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
+            .onChange(of: model.selection) { _, id in
+                if id == nil { showDetails = false }
+            }
             .toolbar(.hidden, for: .tabBar)
             .toolbar { toolbar }
             .sheet(isPresented: $showSave) {
                 BoardSaveSheet(board: model.board) { model.linkToPreset($0) }
+            }
+            .sheet(isPresented: $showAddSheet, onDismiss: {
+                if let name = pickedSheet { model.addSheet(name) }
+                pickedSheet = nil
+            }) {
+                BoardAddSheetView(owned: ownedMaps) { pickedSheet = $0 }
             }
             .sheet(isPresented: $showList, onDismiss: { model.clearSelection() }) {
                 BoardPieceListView(model: model)
                     .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: Binding(
-                get: { model.hasSelection && !showList && !isRegular && !isLandscapePhone },
-                set: { if !$0 { model.clearSelection() } }
+                get: { (model.sheetSelection != nil || (showDetails && model.selection != nil)) && !showList && !isRegular && !isLandscapePhone },
+                set: { shown in
+                    guard !shown else { return }
+                    showDetails = false
+                    if model.sheetSelection != nil { model.clearSelection() }
+                }
             )) {
                 if model.hasSelection {
                     BoardSelectionInspector(model: model)
@@ -82,11 +100,23 @@ struct BoardEditorView: View {
                 canvasColumn
                 Divider()
                 VStack(spacing: 0) {
-                    BoardPaletteView(items: model.paletteItems, axis: .vertical, onTap: { model.add($0) }, onDrag: handleDrag)
-                        .frame(maxHeight: model.hasSelection ? 150 : .infinity)
                     if model.hasSelection {
+                        HStack {
+                            Text(model.selection == nil ? "Mapsheet" : "Piece")
+                                .font(TMFont.detail.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Done") { model.clearSelection() }
+                                .font(TMFont.detail)
+                                .frame(minHeight: 44)
+                                .accessibilityHint("Clears the selection and shows the terrain again")
+                                .accessibilityIdentifier("as.board.selection.done")
+                        }
+                        .padding(.horizontal, TMSpace.lg)
                         Divider()
                         BoardSelectionInspector(model: model)
+                    } else {
+                        BoardPaletteView(items: model.paletteItems, axis: .vertical, onTap: { model.add($0) }, onDrag: handleDrag)
                     }
                 }
                 .frame(width: 300)
@@ -94,8 +124,13 @@ struct BoardEditorView: View {
         } else {
             VStack(spacing: 0) {
                 canvasColumn
-                BoardPaletteView(items: model.paletteItems, axis: .horizontal, onTap: { model.add($0) }, onDrag: handleDrag)
-                    .frame(height: 84)
+                if let id = model.selection {
+                    BoardSelectionBar(model: model, pieceID: id) { showDetails = true }
+                        .frame(height: 84)
+                } else {
+                    BoardPaletteView(items: model.paletteItems, axis: .horizontal, onTap: { model.add($0) }, onDrag: handleDrag)
+                        .frame(height: 84)
+                }
             }
         }
     }
@@ -152,6 +187,11 @@ struct BoardEditorView: View {
     }
 
     // MARK: Toolbar
+
+    private var ownedMaps: [String] {
+        guard let collection = dependencies.preferences.collection else { return [] }
+        return CollectionMath.ownedMaps(collection, boxes: dependencies.boxSets).map(\.name)
+    }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
@@ -215,6 +255,8 @@ struct BoardEditorView: View {
                     Button("Save board", systemImage: "square.and.arrow.down") { showSave = true }
                         .accessibilityIdentifier("as.board.save")
                 }
+                Button("Add mapsheet", systemImage: "rectangle.dashed") { showAddSheet = true }
+                    .accessibilityIdentifier("as.board.addSheet")
                 if !model.board.sheets.isEmpty {
                     Button("Fit table to sheets", systemImage: "arrow.up.left.and.arrow.down.right") { model.fitTableToSheets() }
                         .accessibilityIdentifier("as.board.fitTable")

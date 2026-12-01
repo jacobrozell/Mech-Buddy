@@ -6,6 +6,8 @@ import MechBuddyDomain
 struct BoardSheetInspectorView: View {
     @Bindable var model: BoardEditorModel
     var index: Int
+    var popsOnDelete = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -63,6 +65,14 @@ struct BoardSheetInspectorView: View {
             Button("Fit table to sheets", systemImage: "arrow.up.left.and.arrow.down.right") { model.fitTableToSheets() }
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("as.board.sheet.inspector.fitTable")
+            Button(role: .destructive) {
+                model.removeSheet(index)
+                if popsOnDelete { dismiss() }
+            } label: {
+                Label("Remove mapsheet", systemImage: "trash").frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("as.board.sheet.inspector.remove")
         }
     }
 
@@ -72,9 +82,9 @@ struct BoardSheetInspectorView: View {
             Text("Move \(BoardRules.plain(step))″")
                 .font(TMFont.detail)
                 .foregroundStyle(.secondary)
+            nudge("arrow.up", "Move up", "up", dx: 0, dy: -step)
             HStack(spacing: TMSpace.sm) {
                 nudge("arrow.left", "Move left", "left", dx: -step, dy: 0)
-                nudge("arrow.up", "Move up", "up", dx: 0, dy: -step)
                 nudge("arrow.down", "Move down", "down", dx: 0, dy: step)
                 nudge("arrow.right", "Move right", "right", dx: step, dy: 0)
             }

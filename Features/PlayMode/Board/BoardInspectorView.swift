@@ -6,6 +6,8 @@ import MechBuddyDomain
 struct BoardInspectorView: View {
     @Bindable var model: BoardEditorModel
     var pieceID: UUID
+    /// Only when pushed in the Pieces list: in the editor's column, dismiss would close the whole editor.
+    var popsOnDelete = false
     @Environment(\.dismiss) private var dismiss
 
     private var index: Int? { model.board.features.firstIndex { $0.id == pieceID } }
@@ -54,6 +56,17 @@ struct BoardInspectorView: View {
                         model.resize(pieceID, width: f.area.width, depth: $0)
                     }
                 }
+                if f.kind.hasShapeChoice {
+                    Picker("Shape", selection: Binding(
+                        get: { f.drawnShape },
+                        set: { model.setShape(pieceID, $0) }
+                    )) {
+                        Text("Round").tag(BoardLayout.Shape.ellipse)
+                        Text("Rectangle").tag(BoardLayout.Shape.rect)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("as.board.inspector.shape")
+                }
                 if f.kind == .hill || f.kind == .building {
                     let top: Double = f.kind == .hill ? 4 : 12
                     stepper(f.kind == .hill ? "Level" : "Height", value: f.level ?? 1, range: 1...top, id: "level", step: 1) {
@@ -101,25 +114,45 @@ struct BoardInspectorView: View {
                 }
                 nudgePad
             }
-            HStack(spacing: TMSpace.md) {
+            pair {
                 Button { model.duplicate(pieceID) } label: {
                     Label("Duplicate", systemImage: "plus.square.on.square").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
                 .accessibilityIdentifier("as.board.inspector.duplicate")
                 Button(role: .destructive) {
                     model.delete(pieceID)
-                    dismiss()
+                    if popsOnDelete { dismiss() }
                 } label: {
                     Label("Delete", systemImage: "trash").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
                 .accessibilityIdentifier("as.board.inspector.delete")
+            }
+            pair {
+                Button { model.bringToFront(pieceID) } label: {
+                    Label("To front", systemImage: "square.3.layers.3d.top.filled").frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .accessibilityLabel("Bring to front")
+                .accessibilityIdentifier("as.board.inspector.front")
+                Button { model.sendToBack(pieceID) } label: {
+                    Label("To back", systemImage: "square.3.layers.3d.bottom.filled").frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .accessibilityLabel("Send to back")
+                .accessibilityIdentifier("as.board.inspector.back")
             }
             if f.kind == .objectiveToken {
                 tokenNote(f)
             } else if let item { rules(item) }
         }
+    }
+
+    /// Two buttons side by side, stacked when the column is too narrow (phone landscape, large text).
+    private func pair<Content: View>(@ViewBuilder _ buttons: () -> Content) -> some View {
+        let buttons = buttons()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: TMSpace.md) { buttons }
+            VStack(spacing: TMSpace.sm) { buttons }
+        }
+        .buttonStyle(.bordered)
     }
 
     private func header(_ f: BoardLayout.Feature, index: Int) -> some View {
@@ -173,9 +206,9 @@ struct BoardInspectorView: View {
             Text("Move \(BoardRules.plain(step))″")
                 .font(TMFont.detail)
                 .foregroundStyle(.secondary)
+            nudge("arrow.up", "Move up", "up", dx: 0, dy: -step)
             HStack(spacing: TMSpace.sm) {
                 nudge("arrow.left", "Move left", "left", dx: -step, dy: 0)
-                nudge("arrow.up", "Move up", "up", dx: 0, dy: -step)
                 nudge("arrow.down", "Move down", "down", dx: 0, dy: step)
                 nudge("arrow.right", "Move right", "right", dx: step, dy: 0)
             }
