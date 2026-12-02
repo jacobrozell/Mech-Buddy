@@ -88,11 +88,88 @@
       }
     ]
   },
-  "tableSteps": [
-    "Lay Grassland #2 and Desert #2 from A Game of Armored Combat side by side, long sides touching (the pair the box’s first scenario uses), or use any open table about 36 × 22 inches.",
+    "boxForces": {
+      "alpha-strike-box": {
+        "lanceA": [
+          {
+            "name": "Phoenix Hawk PXH-4M",
+            "pv": 31,
+            "mv": "12\"j",
+            "tmm": 2,
+            "sz": 2,
+            "s": 3,
+            "m": 3,
+            "l": 1,
+            "ov": 0,
+            "armor": 5,
+            "structure": 2,
+            "skill": 4,
+            "abilities": "ENE"
+          },
+          {
+            "name": "Wasp WSP-5A",
+            "pv": 17,
+            "mv": "16\"j",
+            "tmm": 3,
+            "sz": 1,
+            "s": 1,
+            "m": 1,
+            "l": 0,
+            "ov": 0,
+            "armor": 2,
+            "structure": 1,
+            "skill": 4,
+            "abilities": "CASEII"
+          }
+        ],
+        "lanceB": [
+          {
+            "name": "Blackjack BJ-5",
+            "pv": 27,
+            "mv": "8\"j",
+            "tmm": 1,
+            "sz": 2,
+            "s": 2,
+            "m": 3,
+            "l": 3,
+            "ov": 0,
+            "armor": 5,
+            "structure": 2,
+            "skill": 4,
+            "abilities": "CASEII"
+          },
+          {
+            "name": "Locust LCT-7V",
+            "pv": 25,
+            "mv": "20\"",
+            "tmm": 4,
+            "sz": 1,
+            "s": 2,
+            "m": 2,
+            "l": 0,
+            "ov": 0,
+            "armor": 2,
+            "structure": 1,
+            "skill": 4,
+            "abilities": ""
+          }
+        ]
+      }
+    },
+    "boxTableSteps": {
+      "alpha-strike-box": [
+        "Any open table about 36 × 22 inches works. The Alpha Strike box has no paper maps, and you don’t need A Game of Armored Combat’s.",
+        "Keep a tape measure in inches handy. Ignore printed hexes — just measure freely.",
+        "Place three patches of trees where the diagram shows them. Those are the only woods. Moving through them costs extra inches, and shooting into or past them is a little harder.",
+        "Skip hills, water, and buildings. The next mission adds a hill you place yourself.",
+        "Each side places its two ’Mechs within 6 inches of its own short table edge. After the first dice roll, the winner picks which side places first; then take turns placing one ’Mech at a time."
+      ]
+    },
+    "tableSteps": [
+    "Lay Grassland #2 and Desert #2 side by side if you have them, or any table about 36 × 22 inches. They’re only the playing surface.",
     "Keep a tape measure in inches handy. Ignore printed hexes — just measure freely.",
-    "Woods (trees) are the only terrain that matters: moving through them costs extra inches, and shooting into or past them is a little harder.",
-    "Skip hills, water, and buildings for this first game.",
+    "Place three patches of trees where the diagram shows them. Those are the only woods. Moving through them costs extra inches, and shooting into or past them is a little harder.",
+    "Skip the hills, water, and buildings printed on the maps. Later missions add those as pieces you place. The pictures on the maps never count.",
     "Each side places its two ’Mechs within 6 inches of its own short table edge. After the first dice roll, the winner picks which side places first; then take turns placing one ’Mech at a time."
   ],
   "winningSummary": "Knock out both enemy ’Mechs (their Structure hits 0). If anyone is still standing after 6 turns, the side with more Structure left wins. Same Structure is a draw. The turn limit is a Mech Buddy rule; the rulebook has none.",

@@ -125,7 +125,7 @@ See [MatchSessionSpec](MatchSessionSpec.md) AdvancePhase rules. The dock primary
 | `as.critRoll` | Dock **Roll critical**, or Roll critical from Unit Focus, after the solver has dismissed. Medium and large. See AppShellSpec |
 | `as.battle.log` | Toolbar **What just happened** |
 
-Movement modes are buttons on `MovementStep` (`as.battle.move.{standstill|ground|sprint|jump}`), not a movement sheet.
+Movement modes are buttons on `MovementStep` (`as.battle.move.{standstill|ground|sprint|jump}`), not a movement sheet. Each button states what that choice does to shots: standing still (under 1″) drops the TMM and makes this ’Mech’s own shots 1 easier; walking and sprinting keep the TMM; sprinting can’t shoot; jumping is TMM + 1 and its own shots are 2 harder. A line above the buttons (`as.battle.move.rule`) states the standing-still rule. Phone landscape keeps that line off so the buttons stay on screen.
 
 ## Victory
 

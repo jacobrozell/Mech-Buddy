@@ -437,6 +437,118 @@ public enum OnboardingCollection {
     }
 }
 
+// MARK: - Mission box forces
+
+/// Which box's ’Mechs a mission fields. Ridge Line can use the Alpha Strike box or A Game of Armored Combat.
+/// Learning Alpha Strike does not require the other box.
+public enum MissionBoxForce {
+    public static let agoac = "agoac"
+    public static let alphaStrikeBox = "alpha-strike-box"
+    /// `UserDefaults` key: scenario id → box id the player picked when they own both.
+    public static let key = "missions.boxForce"
+
+    public struct Resolved: Sendable {
+        public var boxId: String?
+        public var sides: ScenarioSidesDTO
+        public var tableSteps: [String]
+        /// The player owns both boxes this mission can field, so they can switch.
+        public var canChoose: Bool
+        /// The chosen box has no paper maps. The open table is enough.
+        public var openTable: Bool
+        public var printedMapsRequired: Bool { !openTable }
+    }
+
+    public static func load(from defaults: UserDefaults) -> [String: String] {
+        defaults.dictionary(forKey: key) as? [String: String] ?? [:]
+    }
+
+    public static func save(_ choices: [String: String], to defaults: UserDefaults) {
+        if choices.isEmpty {
+            defaults.removeObject(forKey: key)
+        } else {
+            defaults.set(choices, forKey: key)
+        }
+    }
+
+    public static func shortTitle(_ boxId: String) -> String {
+        switch boxId {
+        case alphaStrikeBox: "Alpha Strike box"
+        case agoac: "Armored Combat"
+        default: boxId
+        }
+    }
+
+    /// One line under the roster. Nil when this mission has a single force.
+    public static func caption(_ boxId: String) -> String {
+        switch boxId {
+        case alphaStrikeBox: "From the Alpha Strike box. You don’t need A Game of Armored Combat."
+        case agoac: "From A Game of Armored Combat."
+        default: shortTitle(boxId)
+        }
+    }
+
+    /// The roster to field.
+    /// Owns only one of the mission's boxes: that one.
+    /// Owns both: `preferred` when it is one of them, otherwise the Alpha Strike box.
+    /// Owns neither, or hasn't said: the Alpha Strike box, so the first game doesn't require the other box.
+    /// A saved game whose ’Mechs match a roster keeps that roster.
+    public static func resolve(
+        scenario: GuidedScenarioDTO,
+        ownedBoxIds: Set<String>,
+        preferred: String?,
+        savedUnitNames: [String] = []
+    ) -> Resolved {
+        guard scenario.boxForces?[alphaStrikeBox] != nil else {
+            return Resolved(
+                boxId: nil, sides: scenario.sides, tableSteps: scenario.tableSteps,
+                canChoose: false, openTable: false
+            )
+        }
+        if let matched = roster(matching: savedUnitNames, in: scenario) {
+            return matched
+        }
+        let ownsAlphaStrike = ownedBoxIds.contains(alphaStrikeBox)
+        let ownsArmoredCombat = ownedBoxIds.contains(agoac)
+        let boxId: String
+        if ownsAlphaStrike && ownsArmoredCombat {
+            boxId = preferred == agoac ? agoac : alphaStrikeBox
+        } else if ownsArmoredCombat {
+            boxId = agoac
+        } else {
+            boxId = alphaStrikeBox
+        }
+        return make(boxId, in: scenario, canChoose: ownsAlphaStrike && ownsArmoredCombat)
+    }
+
+    private static func roster(matching names: [String], in scenario: GuidedScenarioDTO) -> Resolved? {
+        let saved = Set(names)
+        guard !saved.isEmpty else { return nil }
+        if Set(unitNames(scenario.sides)) == saved {
+            return make(agoac, in: scenario, canChoose: false)
+        }
+        if let sides = scenario.boxForces?[alphaStrikeBox], Set(unitNames(sides)) == saved {
+            return make(alphaStrikeBox, in: scenario, canChoose: false)
+        }
+        return nil
+    }
+
+    private static func make(_ boxId: String, in scenario: GuidedScenarioDTO, canChoose: Bool) -> Resolved {
+        let sides = boxId == agoac ? scenario.sides : (scenario.boxForces?[boxId] ?? scenario.sides)
+        let steps = scenario.boxTableSteps?[boxId] ?? scenario.tableSteps
+        return Resolved(
+            boxId: boxId,
+            sides: sides,
+            tableSteps: steps,
+            canChoose: canChoose,
+            openTable: boxId == alphaStrikeBox
+        )
+    }
+
+    private static func unitNames(_ sides: ScenarioSidesDTO) -> [String] {
+        (sides.lanceA + sides.lanceB).map(\.name)
+    }
+}
+
 // MARK: - Map swaps
 
 /// Per-mission map choices. A mission suggests mapsheets; an experienced player can lay down any map they

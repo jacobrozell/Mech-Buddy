@@ -66,7 +66,13 @@ struct MissionLadderTests {
         }
         for item in try catalog.scenarios().scenarios where !item.gated {
             let dto = try catalog.scenario(id: ScenarioId(rawValue: item.id))
-            for unit in dto.sides.lanceA + dto.sides.lanceB {
+            var units = dto.sides.lanceA + dto.sides.lanceB
+            if let extras = dto.boxForces {
+                for sides in extras.values {
+                    units += sides.lanceA + sides.lanceB
+                }
+            }
+            for unit in units {
                 let card = try #require(checked[unit.name], "\(item.id): \(unit.name) has no checked card")
                 // Cards print PV at Skill 4; a better pilot costs more (Quick-Start p. 35).
                 let pv = AlphaStrikePointValue.adjusted(base: card.pv, skill: unit.skill)
@@ -109,6 +115,39 @@ struct MissionLadderTests {
             name: name, pv: pv, mv: mv, tmm: tmm, sz: sz, s: dmg.0, m: dmg.1, l: dmg.2,
             ov: ov, armor: armor, structure: structure, skill: 4, abilities: abilities
         )
+    }
+
+    @Test("Ridge Line fields the Alpha Strike box unless they only own A Game of Armored Combat")
+    func ridgeLineFollowsTheBox() throws {
+        let dto = try catalog.ridgeLineScenario()
+        let alphaStrike = MissionBoxForce.resolve(scenario: dto, ownedBoxIds: ["alpha-strike-box"], preferred: nil)
+        #expect(alphaStrike.boxId == MissionBoxForce.alphaStrikeBox)
+        #expect(alphaStrike.openTable && !alphaStrike.canChoose)
+        #expect(alphaStrike.sides.lanceA.map(\.name) == ["Phoenix Hawk PXH-4M", "Wasp WSP-5A"])
+        #expect(alphaStrike.sides.lanceB.map(\.name) == ["Blackjack BJ-5", "Locust LCT-7V"])
+        #expect(alphaStrike.tableSteps.first?.contains("Alpha Strike box") == true)
+
+        let neither = MissionBoxForce.resolve(scenario: dto, ownedBoxIds: [], preferred: nil)
+        #expect(neither.boxId == MissionBoxForce.alphaStrikeBox)
+
+        let armored = MissionBoxForce.resolve(scenario: dto, ownedBoxIds: ["agoac"], preferred: nil)
+        #expect(armored.boxId == MissionBoxForce.agoac && !armored.openTable)
+        #expect(armored.sides.lanceA.map(\.name) == ["Shadow Hawk SHD-2H", "Commando COM-2D"])
+
+        let both = MissionBoxForce.resolve(scenario: dto, ownedBoxIds: ["agoac", "alpha-strike-box"], preferred: nil)
+        #expect(both.canChoose && both.boxId == MissionBoxForce.alphaStrikeBox)
+        let picked = MissionBoxForce.resolve(
+            scenario: dto, ownedBoxIds: ["agoac", "alpha-strike-box"], preferred: MissionBoxForce.agoac
+        )
+        #expect(picked.boxId == MissionBoxForce.agoac && picked.canChoose)
+
+        let saved = MissionBoxForce.resolve(
+            scenario: dto,
+            ownedBoxIds: ["alpha-strike-box"],
+            preferred: nil,
+            savedUnitNames: ["Shadow Hawk SHD-2H", "Commando COM-2D", "Wolverine WVR-6M", "Locust LCT-1V"]
+        )
+        #expect(saved.boxId == MissionBoxForce.agoac && !saved.openTable)
     }
 
     @Test("Running Hot: overheat on, one OV heavy per side, 8 turns")

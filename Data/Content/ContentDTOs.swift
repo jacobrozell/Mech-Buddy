@@ -44,6 +44,11 @@ public struct GuidedScenarioDTO: Codable, Sendable, ContentSchemaVersioned {
     public var estimatedMinutes: Int?
     public var ruleset: ScenarioRulesetDTO
     public var sides: ScenarioSidesDTO
+    /// Other rosters for the same mission, keyed by box id (`alpha-strike-box`, `agoac`).
+    /// `sides` stays the A Game of Armored Combat force. Nil on missions that have one roster.
+    public var boxForces: [String: ScenarioSidesDTO]? = nil
+    /// Table-setup lines that replace `tableSteps` when that box's force is in use.
+    public var boxTableSteps: [String: [String]]? = nil
     public var tableSteps: [String]
     public var winningSummary: String?
     public var coachNotes: [String]?

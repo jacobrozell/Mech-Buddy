@@ -368,6 +368,19 @@ public struct MatchUnitState: Identifiable, Codable, Sendable, Equatable {
         MPHitMath.reduce(tmm, hits: firingCrits.mpHits, minimumCut: 1)
     }
 
+    /// Points enemies add when they shoot this ’Mech after it used `mode`.
+    /// Standing still drops the TMM. Walk and sprint keep it, minus heat. A jump adds 1 (and JMPS or JMPW) and ignores heat.
+    public func toHitModifier(for mode: MovementMode) -> Int {
+        switch mode {
+        case .standstill:
+            return 0
+        case .ground, .sprint, .unset:
+            return max(0, firingTMM - heatTMMPenalty)
+        case .jump:
+            return max(0, firingTMM + jumpTMMAdjustment) + 1
+        }
+    }
+
     /// Ammo hit protection (rulebook p. 23): CASEII and ENE ignore it; CASE takes 1 extra damage instead.
     public enum AmmoProtection: Sendable { case none, caseOne, full }
 

@@ -22,6 +22,9 @@ struct PlayHomeView: View {
     @State private var missions: [String: GuidedScenarioDTO] = [:]
     @State private var loadError: String?
     @State private var showHowToPlay = false
+    @State private var showRulesPrompt = false
+    @State private var rulesPromptMission: GuidedScenarioDTO?
+    @State private var rulesPromptZoom = true
     @State private var showClassic = false
     @State private var playAfterClassic = false
     @State private var selectedStop: MissionStop?
@@ -90,6 +93,24 @@ struct PlayHomeView: View {
             HowToPlayRidgeLineView(onPlay: {
                 matches.requestNew(.ridgeLine, using: dependencies, prefersZoom: false)
             })
+        }
+        .confirmationDialog(
+            "Learn the rules first?",
+            isPresented: $showRulesPrompt,
+            titleVisibility: .visible
+        ) {
+            Button("Learn the rules") {
+                showHowToPlay = true
+            }
+            Button("Play Ridge Line") {
+                dependencies.preferences.hasSeenHowToPlay = true
+                if let mission = rulesPromptMission {
+                    beginMission(mission, source: "mission", prefersZoom: rulesPromptZoom)
+                }
+            }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("Ridge Line is the first game. Walk through a turn once, so Move and Shoot mean something, then play.")
         }
         .sheet(isPresented: $showClassic, onDismiss: followUpClassic) {
             ClassicComingSoonSheet {
@@ -180,6 +201,17 @@ struct PlayHomeView: View {
     private func title(for id: ScenarioId?) -> String { model.title(for: id) }
 
     private func startMission(_ mission: GuidedScenarioDTO, source: String, prefersZoom: Bool) {
+        let isFirstGame = mission.scenarioId == ScenarioId.ridgeLine.rawValue
+        if isFirstGame, !dependencies.preferences.hasSeenHowToPlay, !LaunchArguments.skipRulesPrompt {
+            rulesPromptMission = mission
+            rulesPromptZoom = prefersZoom
+            showRulesPrompt = true
+            return
+        }
+        beginMission(mission, source: source, prefersZoom: prefersZoom)
+    }
+
+    private func beginMission(_ mission: GuidedScenarioDTO, source: String, prefersZoom: Bool) {
         matches.requestNew(
             ScenarioId(rawValue: mission.scenarioId),
             title: mission.title,
@@ -269,8 +301,8 @@ struct PlayHomeView: View {
                     MissionFact(id: "tape", systemImage: "ruler", text: "Tape measure"),
                     MissionFact(id: "minis", systemImage: "square.stack.3d.up", text: "\(minis) miniatures")
                 ],
-                sideANames: scenario.sides.lanceA.map { PlayForceMath.shortName($0.name) },
-                sideBNames: scenario.sides.lanceB.map { PlayForceMath.shortName($0.name) },
+                sideANames: roster(for: scenario).sides.lanceA.map { PlayForceMath.shortName($0.name) },
+                sideBNames: roster(for: scenario).sides.lanceB.map { PlayForceMath.shortName($0.name) },
                 newRules: scenario.introduces ?? [],
                 primaryTitle: matches.resumeSession == nil ? "Play \(scenario.title)" : "Start new \(scenario.title)",
                 primaryIdentifier: isRidgeLine ? "as.modeHome.ridgeLine" : "as.modeHome.mission.\(scenario.scenarioId)",
@@ -284,6 +316,15 @@ struct PlayHomeView: View {
             )
             .playZoomSource("mission")
         }
+    }
+
+    private func roster(for scenario: GuidedScenarioDTO) -> MissionBoxForce.Resolved {
+        let owned = Set((dependencies.preferences.collection?.boxes ?? [:]).compactMap { $0.value > 0 ? $0.key : nil })
+        return MissionBoxForce.resolve(
+            scenario: scenario,
+            ownedBoxIds: owned,
+            preferred: dependencies.preferences.boxForces[scenario.scenarioId]
+        )
     }
 
     private func missionEyebrow(_ scenario: GuidedScenarioDTO) -> String { model.eyebrow(for: scenario) }

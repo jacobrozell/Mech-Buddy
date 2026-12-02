@@ -244,6 +244,30 @@ struct CombatSolverTests {
         #expect(preview.ifHit.delivered == 3)
     }
 
+    @Test("Standing still drops TMM, heat drops a walk but not a jump, and jump jets add on top of the +1")
+    func moveChoiceMatchesTheShot() {
+        var hot = locust()
+        hot.heat = 2
+        #expect(hot.toHitModifier(for: .standstill) == 0)
+        #expect(hot.toHitModifier(for: .ground) == 2)
+        #expect(hot.toHitModifier(for: .sprint) == 2)
+        #expect(hot.toHitModifier(for: .jump) == 4)
+
+        var jets = locust()
+        jets.abilities = "JMPS1"
+        #expect(jets.toHitModifier(for: .jump) == 5)
+
+        var weak = locust()
+        weak.tmm = 1
+        weak.abilities = "JMPW1"
+        #expect(weak.toHitModifier(for: .jump) == 1)
+
+        var slow = locust()
+        slow.tmm = 0
+        #expect(slow.toHitModifier(for: .ground) == 0)
+        #expect(slow.toHitModifier(for: .jump) == 1)
+    }
+
     private func appliedShot(
         attacker: MatchUnitState,
         defender: MatchUnitState,

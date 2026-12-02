@@ -5,6 +5,8 @@ import MechBuddyDomain
 struct HowToPlayRidgeLineView: View {
     var onPlay: (() -> Void)?
 
+    @Environment(AppDependencies.self) private var dependencies
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TMSpace.xl) {
@@ -27,6 +29,7 @@ struct HowToPlayRidgeLineView: View {
             .frame(maxWidth: .infinity)
         }
         .navigationTitle("How to play")
+        .onAppear { dependencies.preferences.hasSeenHowToPlay = true }
         .accessibilityIdentifier("as.howToPlay.screen")
     }
 
@@ -68,7 +71,7 @@ struct HowToPlayRidgeLineView: View {
                 legendRow("②", "TMM — Extra “harder to hit” when it moved")
                 legendRow("③", "Armor — Outer hit points")
                 legendRow("④", "Structure — Inner hit points. 0 means wrecked")
-                legendRow("⑤", "Skill — Starting shot difficulty (4)")
+                legendRow("⑤", "Skill — the number every shot starts from. On the paper card, the blank after SKILL:, under the move line. Write 4.")
                 legendRow("⑥", "S / M / L — Damage at short, medium, and long range")
             }
         }
@@ -77,8 +80,8 @@ struct HowToPlayRidgeLineView: View {
 
     private static let sampleStats: [StatCell] = [
         StatCell(id: "mv", label: "MV", value: "10″/6″j", helpTitle: "Move", helpBody: "How many inches it can walk."),
-        StatCell(id: "tmm", label: "TMM", value: "2", helpTitle: "Harder to hit", helpBody: "Added when this ’Mech moved."),
-        StatCell(id: "skl", label: "SKL", value: "4", helpTitle: "Skill", helpBody: "Starting shot difficulty."),
+        StatCell(id: "tmm", label: "TMM", value: "2", helpTitle: "Harder to hit", helpBody: MoveChoiceMeaning.tmmHelp),
+        StatCell(id: "skl", label: "SKL", value: "4", helpTitle: "Skill", helpBody: CardReading.skillHelp),
         StatCell(id: "dmg", label: "DMG", value: "2·2·1", helpTitle: "Damage", helpBody: "Short, medium, and long range damage.")
     ]
 
@@ -115,7 +118,7 @@ struct HowToPlayRidgeLineView: View {
             stepCard(
                 title: "Move",
                 symbol: "figure.walk",
-                copy: "The side that lost moves a miniature first. Measure with the tape, then record Stood still, Walked, Sprinted, or Jumped. Then the other side, until every ’Mech has a move."
+                copy: "The side that lost moves a miniature first. Measure with the tape, then record Stood still, Walked, Sprinted, or Jumped. Walk stays on the ground. Jump, when the card has a j, is a straight hop that ignores woods and hills. Under 1″ counts as standing still: enemies ignore its TMM, and its own shots are 1 easier. Then the other side, until every ’Mech has a move."
             ) {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: TMSpace.sm) {
@@ -281,8 +284,10 @@ private struct SampleDice: View {
 
 #if DEBUG
 #Preview("How to play") {
-    NavigationStack {
-        HowToPlayRidgeLineView(onPlay: {})
+    PlayPreviewHost {
+        NavigationStack {
+            HowToPlayRidgeLineView(onPlay: {})
+        }
     }
 }
 #endif

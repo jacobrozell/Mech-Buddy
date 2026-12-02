@@ -16,6 +16,8 @@ struct ScenarioPresentation: Equatable, Sendable {
     var coachNotes: [String] = []
     /// Maps needed and the table diagram, when the pack has one.
     var layout: MissionLayoutDTO? = nil
+    /// False when this box has no paper maps. The open table is enough, and the diagram is only a guide.
+    var printedMapsRequired: Bool = true
     /// A terrain board built in Play (PM12): shown at table setup and from Board in battle.
     var board: BoardLayout? = nil
 

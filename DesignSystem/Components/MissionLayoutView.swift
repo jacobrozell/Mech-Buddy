@@ -131,6 +131,8 @@ struct MissionMapsSection: View {
     var ownedMaps: [String]?
     /// Scenario id. `nil` hides the swap controls (previews).
     var missionId: String? = nil
+    /// False when this box has no paper maps. The open table is the setup, and missing map names are not a problem.
+    var printedMapsRequired: Bool = true
 
     @Environment(AppDependencies.self) private var dependencies
     @State private var swapping = false
@@ -139,6 +141,15 @@ struct MissionMapsSection: View {
 
     private var chosen: [String]? { missionId.flatMap { dependencies.preferences.mapSwaps[$0] } }
     private var shown: MissionLayoutDTO { MapSwap.applying(chosen, to: layout) }
+    /// Without printed maps, the diagram keeps the zones and woods and drops the mapsheet names.
+    private var diagram: MissionLayoutDTO {
+        guard printedMapsRequired else {
+            var open = layout
+            open.sheets = []
+            return open
+        }
+        return shown
+    }
     private var isSwapped: Bool { shown.sheetNames != layout.sheetNames }
 
     private var missing: [String] {
@@ -155,10 +166,16 @@ struct MissionMapsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TMSpace.sm) {
-            if layout.sheets.isEmpty {
+            if layout.sheets.isEmpty || !printedMapsRequired {
                 Text(layout.openTable)
                     .font(TMFont.detail)
                     .fixedSize(horizontal: false, vertical: true)
+                if !printedMapsRequired && !layout.sheets.isEmpty {
+                    Text("The woods on the diagram are a guide. You don’t need the printed maps.")
+                        .font(TMFont.detail)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 Text("\(CollectionMath.naturalList(shown.sheetNames)), side by side.")
                     .font(TMFont.detail.weight(.semibold))
@@ -187,7 +204,7 @@ struct MissionMapsSection: View {
                     swapControls
                 }
             }
-            MissionLayoutView(layout: shown)
+            MissionLayoutView(layout: diagram)
             Text(footnote)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -206,13 +223,13 @@ struct MissionMapsSection: View {
     }
 
     private var footnote: String {
-        if layout.sheets.isEmpty {
+        if layout.sheets.isEmpty || !printedMapsRequired {
             return "Terrain spots are a guide. Place pieces as the setup steps say."
         }
         if isSwapped {
-            return "The zones and terrain spots are a guide for the suggested maps. On your own maps, use their woods and hills and keep the setup zones."
+            return "Ignore the pictures printed on these maps too. Place the pieces the setup steps name, and keep the setup zones."
         }
-        return "On printed maps, use the map’s own woods and hills. The shapes show where to add terrain on an open table."
+        return "Ignore the hills, water, and trees printed on the maps. Place only the pieces the setup steps name, where the diagram shows them."
     }
 
     @ViewBuilder

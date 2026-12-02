@@ -36,7 +36,7 @@ Each mission adds a few rules over the one before, ending in a full Alpha Strike
 
 **Victory:** a **Mission N cleared** card (`as.victory.missionCleared`) shows path progress and what the next mission unlocks. When the next mission is playable, **Next: <title>** (`as.victory.nextMission`) is the primary button and Play again becomes secondary.
 
-**Briefing roster:** each 'Mech has a **Mark mini** menu (`MiniMarkerMenu`) to tag its miniature's colour (`MatchUnitState.mini`). The colour dot then shows on unit cards, the mover card and the shot picker, so proxies and unpainted minis don't get mixed up (playtest note 24). When every 'Mech shares a skill, the briefing says "Every 'Mech uses Skill 4. Write it on the card's blank Skill line." (`as.mission.skill`).
+**Briefing roster:** each 'Mech has a **Mark mini** menu (`MiniMarkerMenu`) to tag its miniature's colour (`MatchUnitState.mini`). The colour dot then shows on unit cards, the mover card and the shot picker, so proxies and unpainted minis don't get mixed up (playtest note 24). When every 'Mech shares a skill, the briefing says what Skill is and to write it on the blank after SKILL:, under the move line (`as.mission.skill`). The shot sheet says trees are Woods, not Cover (`as.sator.cover.note`).
 
 Missions after Ridge Line also show a **New in this mission** card (`as.mission.newRules`) on the briefing with their coach notes. Ridge Line's briefing is unchanged.
 
@@ -131,12 +131,16 @@ One OV 1 heavy per side. `overheatAllowed: true`; physical / withdrawal stay off
 
 ### Ridge Line defaults
 
-| Side | Units |
-|------|-------|
-| Lance A | Shadow Hawk SHD-2H, Commando COM-2D |
-| Lance B | Wolverine WVR-6M, Locust LCT-1V |
+The first tap on Play asks **Learn the rules first?** (`How to play`, or **Play Ridge Line** to skip). It does not ask again after either choice. UI tests pass `-ui_testing`, which skips the prompt.
 
-Skill 4 all. Bundled AS stats (user-editable).
+The ’Mechs follow the boxes the player owns. The Alpha Strike box is the default, including when they haven't said, so learning Alpha Strike does not require A Game of Armored Combat. Owning only that box fields its roster. Owning both shows a switch (`as.modeHome.boxForce`).
+
+| Box | Side A | Side B |
+|-----|--------|--------|
+| Alpha Strike box | Phoenix Hawk PXH-4M, Wasp WSP-5A | Blackjack BJ-5, Locust LCT-7V |
+| A Game of Armored Combat | Shadow Hawk SHD-2H, Commando COM-2D | Wolverine WVR-6M, Locust LCT-1V |
+
+Skill 4 all. The Alpha Strike box has no paper maps: setup says any open table about 36 × 22 inches. A Game of Armored Combat still suggests Grassland #2 and Desert #2.
 
 **Victory (locked):** Destroy both enemy ’Mechs. If both sides still have living ’Mechs after turn **6**, higher remaining **structure** wins (tie → draw UI).  
 

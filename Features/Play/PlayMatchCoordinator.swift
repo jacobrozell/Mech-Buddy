@@ -119,7 +119,8 @@ final class PlayMatchCoordinator {
             matchStore = store
             return
         }
-        store.startMission(pendingScenario, from: dependencies.content, replaceActive: replaceActive)
+        let force = MissionBoxForceSelection.current(for: pendingScenario, dependencies: dependencies)
+        store.startMission(pendingScenario, from: dependencies.content, replaceActive: replaceActive, force: force)
         guard store.session != nil else {
             lastErrorTitle = store.lastErrorTitle
             lastError = store.lastError ?? "Could not start \(pendingTitle)"
@@ -135,6 +136,27 @@ final class PlayMatchCoordinator {
         }
         lastError = nil
         matchStore = store
+    }
+}
+
+/// The roster a mission should field from the boxes the player said they own.
+enum MissionBoxForceSelection {
+    @MainActor
+    static func current(
+        for scenarioId: ScenarioId,
+        dependencies: AppDependencies,
+        savedUnitNames: [String] = []
+    ) -> MissionBoxForce.Resolved? {
+        guard let scenario = try? dependencies.content.scenario(id: scenarioId), scenario.boxForces != nil else {
+            return nil
+        }
+        let owned = Set((dependencies.preferences.collection?.boxes ?? [:]).compactMap { $0.value > 0 ? $0.key : nil })
+        return MissionBoxForce.resolve(
+            scenario: scenario,
+            ownedBoxIds: owned,
+            preferred: dependencies.preferences.boxForces[scenarioId.rawValue],
+            savedUnitNames: savedUnitNames
+        )
     }
 }
 

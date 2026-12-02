@@ -66,13 +66,13 @@ struct TableSetupStep: View {
                 }
                 if let skill = sharedSkill {
                     // Printed cards leave Skill blank; players asked what to write there.
-                    Label("Every ’Mech uses Skill \(skill). Write it on the card’s blank Skill line.", systemImage: "pencil")
+                    Label(CardReading.skillSetup(skill), systemImage: "pencil")
                         .font(TMFont.detail)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("as.mission.skill")
                 } else if session.isPlayGame {
-                    Label("Pilots differ. Write each ’Mech’s Skill on its card’s blank Skill line: "
+                    Label("Pilots differ. " + CardReading.skillWhere + " "
                         + session.units.map { "\($0.name) \($0.skill)" }.joined(separator: ", ") + ".", systemImage: "pencil")
                         .font(TMFont.detail)
                         .foregroundStyle(.secondary)
@@ -90,7 +90,12 @@ struct TableSetupStep: View {
             } else if let layout = scenario.layout {
                 VStack(alignment: .leading, spacing: TMSpace.md) {
                     Eyebrow("Table layout")
-                    MissionMapsSection(layout: layout, ownedMaps: nil, missionId: scenario.id.isEmpty ? nil : scenario.id)
+                    MissionMapsSection(
+                        layout: layout,
+                        ownedMaps: nil,
+                        missionId: scenario.id.isEmpty ? nil : scenario.id,
+                        printedMapsRequired: scenario.printedMapsRequired
+                    )
                 }
             }
 

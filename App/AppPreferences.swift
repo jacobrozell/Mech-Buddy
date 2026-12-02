@@ -70,6 +70,8 @@ final class AppPreferences {
     static let rulesGameKey = "rules.lastGame"
     /// The root tab last shown, with Play mode on (PlayModeSpec § 3, Landing tab). Raw `AppTab` value.
     static let lastRootTabKey = "app.lastRootTab"
+    /// Set once the player has opened How to play, or chosen to play Ridge Line without it.
+    static let howToPlaySeenKey = "learn.howToPlaySeen"
 
     private let defaults: UserDefaults
 
@@ -77,8 +79,8 @@ final class AppPreferences {
 
     private static let ownedKeys = [
         hapticsKey, themeKey, keepScreenAwakeKey, defaultDiceModeKey, coachingKey, gettingStartedChecksKey,
-        completedMissionsKey, rulesGameKey, lastRootTabKey
-    ] + OnboardingStore.ownedKeys + CollectionStore.ownedKeys + [MapSwap.key] + PlaySetupStore.ownedKeys
+        completedMissionsKey, rulesGameKey, lastRootTabKey, howToPlaySeenKey
+    ] + OnboardingStore.ownedKeys + CollectionStore.ownedKeys + [MapSwap.key, MissionBoxForce.key] + PlaySetupStore.ownedKeys
 
     var hapticsEnabled: Bool {
         didSet { persist(hapticsEnabled, forKey: Self.hapticsKey) }
@@ -145,6 +147,19 @@ final class AppPreferences {
         }
     }
 
+    /// True after the player opens How to play, or starts Ridge Line from the prompt anyway.
+    var hasSeenHowToPlay: Bool {
+        didSet { persist(hasSeenHowToPlay, forKey: Self.howToPlaySeenKey) }
+    }
+
+    /// Box id chosen for a mission that can field more than one box. Scenario id → box id.
+    var boxForces: [String: String] {
+        didSet {
+            guard !isReloading else { return }
+            MissionBoxForce.save(boxForces, to: defaults)
+        }
+    }
+
     /// Maps the player lays down instead of a mission's suggested ones: mission id → one name per sheet.
     /// A mission with no entry uses the suggested maps.
     var mapSwaps: [String: [String]] {
@@ -195,6 +210,8 @@ final class AppPreferences {
         rulesGame = nil
         hasCompletedOnboarding = false
         completedMissions = []
+        hasSeenHowToPlay = false
+        boxForces = [:]
         collection = nil
         mapSwaps = [:]
         lastRootTab = nil
@@ -242,6 +259,8 @@ final class AppPreferences {
         playLastSetup = PlaySetupStore.load(PlaySetupStore.lastSetupKey, from: defaults)
         hasCompletedOnboarding = onboarding.isComplete
         completedMissions = Set(defaults.stringArray(forKey: Self.completedMissionsKey) ?? [])
+        hasSeenHowToPlay = defaults.bool(forKey: Self.howToPlaySeenKey)
+        boxForces = MissionBoxForce.load(from: defaults)
         collection = CollectionStore.load(from: defaults)
         mapSwaps = MapSwap.load(from: defaults)
     }

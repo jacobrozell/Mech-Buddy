@@ -58,7 +58,12 @@ final class MatchStore: Identifiable {
         return true
     }
 
-    func startMission(_ scenarioId: ScenarioId, from catalog: any ContentCatalogRepository, replaceActive: Bool) {
+    func startMission(
+        _ scenarioId: ScenarioId,
+        from catalog: any ContentCatalogRepository,
+        replaceActive: Bool,
+        force: MissionBoxForce.Resolved? = nil
+    ) {
         do {
             let existing = try Self.loadActive(from: repository)
             switch MatchLaunch.decide(existingActive: existing, replaceActive: replaceActive) {
@@ -71,8 +76,12 @@ final class MatchStore: Identifiable {
             case .startFresh:
                 break
             }
-            let dto = try catalog.scenario(id: scenarioId)
-            adoptScenario(dto)
+            var dto = try catalog.scenario(id: scenarioId)
+            if let force {
+                dto.sides = force.sides
+                dto.tableSteps = force.tableSteps
+            }
+            adoptScenario(dto, printedMapsRequired: force?.printedMapsRequired ?? true)
             let ruleset = GuidedScenarioFactory.mapRuleset(dto.ruleset)
             let units = GuidedScenarioFactory.makeUnits(from: dto)
             session = try MatchReducer.reduce(
@@ -148,28 +157,36 @@ final class MatchStore: Identifiable {
 
     /// Resume path. `startMission` already cached the briefing, so this is a no-op then.
     /// Games saved before the mission ladder have no scenario id. They were all Ridge Line.
-    func ensureScenario(from catalog: any ContentCatalogRepository) {
+    func ensureScenario(from catalog: any ContentCatalogRepository, force: MissionBoxForce.Resolved? = nil) {
         guard !scenarioLoaded else { return }
         if let setup = session?.play {
             adoptPlay(setup)
             return
         }
         scenarioLoaded = true
-        guard let dto = try? catalog.scenario(id: session?.scenarioId ?? .ridgeLine) else { return }
-        adoptScenario(dto)
+        guard var dto = try? catalog.scenario(id: session?.scenarioId ?? .ridgeLine) else { return }
+        if let force {
+            dto.sides = force.sides
+            dto.tableSteps = force.tableSteps
+        }
+        adoptScenario(dto, printedMapsRequired: force?.printedMapsRequired ?? true)
     }
 
     /// Same mission again, fresh armor and structure.
-    func rematch(from catalog: any ContentCatalogRepository) {
-        startFresh(session?.scenarioId ?? .ridgeLine, from: catalog)
+    func rematch(from catalog: any ContentCatalogRepository, force: MissionBoxForce.Resolved? = nil) {
+        startFresh(session?.scenarioId ?? .ridgeLine, from: catalog, force: force)
     }
 
     /// Clears a finished match and starts `scenarioId` (rematch, or the next mission on the path).
-    func startFresh(_ scenarioId: ScenarioId, from catalog: any ContentCatalogRepository) {
+    func startFresh(
+        _ scenarioId: ScenarioId,
+        from catalog: any ContentCatalogRepository,
+        force: MissionBoxForce.Resolved? = nil
+    ) {
         if let session, session.status == .completed {
             try? repository.delete(id: session.id)
         }
-        startMission(scenarioId, from: catalog, replaceActive: false)
+        startMission(scenarioId, from: catalog, replaceActive: false, force: force)
     }
 
     func resume(_ session: MatchSession) {
@@ -579,7 +596,7 @@ final class MatchStore: Identifiable {
         }
     }
 
-    private func adoptScenario(_ dto: GuidedScenarioDTO) {
+    private func adoptScenario(_ dto: GuidedScenarioDTO, printedMapsRequired: Bool = true) {
         let steps = dto.tableSteps.isEmpty ? ScenarioPresentation.fallback.tableSteps : dto.tableSteps
         scenario = ScenarioPresentation(
             id: dto.scenarioId,
@@ -589,7 +606,8 @@ final class MatchStore: Identifiable {
             winningSummary: dto.winningSummary,
             introduces: dto.introduces ?? [],
             coachNotes: dto.coachNotes ?? [],
-            layout: dto.layout
+            layout: dto.layout,
+            printedMapsRequired: printedMapsRequired
         )
         scenarioLoaded = true
     }

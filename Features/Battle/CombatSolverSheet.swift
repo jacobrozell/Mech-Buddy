@@ -809,6 +809,11 @@ struct CombatSolverSheet: View {
                     }
                 }
             }
+            Text(ShotPlainLanguage.cover)
+                .font(TMFont.detail)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("as.sator.cover.note")
             if overheatPoints > 0 {
                 // A declared overheat has a cost next turn; that stays in view, not behind ⓘ.
                 Text(overheatExplainer(attacker, points: overheatPoints))
@@ -974,8 +979,8 @@ struct CombatSolverSheet: View {
             Text("Conditions")
                 .font(TMFont.cardTitle)
             infoLine("Target moved", "Filled in from the move you recorded. Change it if the table says otherwise.")
-            infoLine("Woods", "Trees in the way. +1 to hit.")
-            infoLine("Cover", "The target has partial cover. +1 to hit.")
+            infoLine("Woods", ShotPlainLanguage.woods)
+            infoLine("Cover", ShotPlainLanguage.cover)
             infoLine("Rear", isPhysical
                      ? "Turn on when the attacker is behind the target. A rear hit does 1 more damage."
                      : "Turn on when the shooter is behind the target. A rear hit does 1 more damage.")

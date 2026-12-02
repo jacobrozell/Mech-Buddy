@@ -213,9 +213,14 @@ struct BattleFlowView: View {
                 VictoryView(
                     session: session,
                     progress: missionProgress(for: session),
-                    onRematch: { store.rematch(from: dependencies.content) },
+                    onRematch: {
+                        store.rematch(
+                            from: dependencies.content,
+                            force: MissionBoxForceSelection.current(for: session.scenarioId ?? .ridgeLine, dependencies: dependencies)
+                        )
+                    },
                     onNextMission: nextMissionId(after: session).map { next in
-                        { store.startFresh(next, from: dependencies.content) }
+                        { store.startFresh(next, from: dependencies.content, force: MissionBoxForceSelection.current(for: next, dependencies: dependencies)) }
                     },
                     onShowLog: { showEventLog = true },
                     onDone: {
@@ -845,14 +850,24 @@ struct BattleFlowView: View {
         if store.session == nil {
             do {
                 if try store.resumeActive() == false {
-                    store.startMission(.ridgeLine, from: dependencies.content, replaceActive: false)
+                    store.startMission(
+                        .ridgeLine,
+                        from: dependencies.content,
+                        replaceActive: false,
+                        force: MissionBoxForceSelection.current(for: .ridgeLine, dependencies: dependencies)
+                    )
                 }
             } catch {
                 store.lastErrorTitle = "Couldn’t open the game"
                 store.lastError = error.localizedDescription
             }
         }
-        store.ensureScenario(from: dependencies.content)
+        let saved = store.session?.units.map(\.name) ?? []
+        let id = store.session?.scenarioId ?? .ridgeLine
+        store.ensureScenario(
+            from: dependencies.content,
+            force: MissionBoxForceSelection.current(for: id, dependencies: dependencies, savedUnitNames: saved)
+        )
         if already, let session = store.session {
             let coach = BattleCoach(session: session)
             AccessibilityNotification.Announcement(BattleChrome.announcement(session: session, coach: coach)).post()

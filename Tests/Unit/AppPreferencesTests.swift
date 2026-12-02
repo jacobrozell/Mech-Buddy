@@ -25,6 +25,7 @@ struct AppPreferencesTests {
         #expect(prefs.learningTrack == nil && !prefs.hasCompletedOnboarding)
         #expect(prefs.completedMissions.isEmpty && prefs.gettingStartedChecks.isEmpty)
         #expect(prefs.collection == nil && prefs.mapSwaps.isEmpty && prefs.lastRootTab == nil)
+        #expect(!prefs.hasSeenHowToPlay && prefs.boxForces.isEmpty)
         #expect(prefs.playDraft == nil && prefs.playLastSetup == nil && prefs.rulesGame == nil)
         #expect(prefs.rulesGameToShow == .alphaStrike)
     }
@@ -44,6 +45,8 @@ struct AppPreferencesTests {
         prefs.lastRootTab = AppTab.play.rawValue
         prefs.completeOnboarding(track: .classic)
         prefs.mapSwaps = ["ridge-line": ["Desert #1", "Desert #2"]]
+        prefs.hasSeenHowToPlay = true
+        prefs.boxForces = ["ridge-line": "agoac"]
         prefs.collection = OwnedCollection(boxes: ["alpha-strike-box": 1])
         var draft = PlaySetup.pickup()
         draft.turnLimit = 7
@@ -58,6 +61,7 @@ struct AppPreferencesTests {
         #expect(again.rulesGame == .classic && again.lastRootTab == AppTab.play.rawValue)
         #expect(again.hasCompletedOnboarding && again.learningTrack == .classic)
         #expect(again.mapSwaps["ridge-line"] == ["Desert #1", "Desert #2"])
+        #expect(again.hasSeenHowToPlay && again.boxForces["ridge-line"] == "agoac")
         #expect(again.collection?.boxes == ["alpha-strike-box": 1])
         #expect(again.playDraft?.turnLimit == 7)
         #expect(again.playLastSetup?.budget == .pointValue(300))

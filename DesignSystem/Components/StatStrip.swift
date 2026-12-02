@@ -90,6 +90,22 @@ private struct StatCellView: View {
     }
 }
 
+/// Where Skill sits on a printed Alpha Strike card, and what the number does.
+enum CardReading {
+    static let skillWhere = "On the paper card, write it on the blank after SKILL:, on the line under Move."
+    static let skillHelp = "The number every shot starts from. \(skillWhere)"
+
+    static func skillSetup(_ skill: Int) -> String {
+        "Every ’Mech uses Skill \(skill). That’s the number every shot starts from. \(skillWhere)"
+    }
+}
+
+/// What the shot chips mean on the table. Woods and cover are different.
+enum ShotPlainLanguage {
+    static let woods = "Trees the target is standing in, or trees between you more than 2″ from the shooter. +1. Trees are not cover."
+    static let cover = "Cover is a hill, wall, or building hiding the legs, while you can still see the ’Mech. Trees are Woods, not Cover. +1."
+}
+
 #if DEBUG
 #Preview("Stats") {
     PreviewPair {

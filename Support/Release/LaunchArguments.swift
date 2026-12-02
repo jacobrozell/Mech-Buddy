@@ -6,6 +6,8 @@ enum LaunchArguments {
     static var resetState: Bool { contains("-reset_state") }
     static var skipOnboarding: Bool { contains("-skip_onboarding") }
     static var inMemoryStore: Bool { contains("-ui_testing") }
+    /// UI tests start Ridge Line directly. A real launch asks them to learn the rules first.
+    static var skipRulesPrompt: Bool { contains("-ui_testing") || contains("-skip_rules_prompt") }
     /// Opens on the Rules tab, for screenshots and UI tests of the game switch.
     static var openRules: Bool { contains("-open_rules") }
 

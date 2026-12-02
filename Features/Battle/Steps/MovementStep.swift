@@ -131,6 +131,13 @@ struct MovementStep: View {
                     .foregroundStyle(TMColor.warning)
                     .fixedSize(horizontal: false, vertical: true)
                 }
+                if !unit.isImmobile, !unit.isShutdown, verticalSizeClass != .compact {
+                    Text(MoveChoiceMeaning.rule)
+                        .font(TMFont.detail)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("as.battle.move.rule")
+                }
                 LazyVGrid(columns: columns, spacing: TMSpace.sm) {
                     ForEach(unit.legalMovementModes, id: \.self) { mode in
                         moveTile(mode: mode, unit: unit, move: unit.isImmobile ? nil : move)
@@ -271,10 +278,11 @@ struct MovementStep: View {
                         .font(TMFont.detail)
                         .foregroundStyle(.secondary)
                 }
-                if let note = consequence(mode), !unit.isImmobile {
+                if let note = combatNote(mode, unit: unit) {
                     Text(note)
                         .font(TMFont.detail)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -443,17 +451,57 @@ struct MovementStep: View {
         }
     }
 
-    private func consequence(_ mode: MovementMode) -> String? {
-        switch mode {
-        case .sprint: "can’t shoot"
-        case .jump: "harder shot"
-        default: nil
-        }
+    private func combatNote(_ mode: MovementMode, unit: MatchUnitState) -> String? {
+        guard !unit.isImmobile else { return nil }
+        return MoveChoiceMeaning.note(
+            mode: mode,
+            ground: unit.toHitModifier(for: .ground),
+            jump: unit.toHitModifier(for: .jump)
+        )
     }
 
     private func tileLabel(mode: MovementMode, unit: MatchUnitState, move: PrintedMove?) -> String {
         if unit.isImmobile { return "Stays put" }
-        return move?.spokenChoice(mode) ?? tileVerb(mode)
+        let choice = move?.spokenChoice(mode) ?? tileVerb(mode)
+        let spoken = MoveChoiceMeaning.spoken(
+            mode: mode,
+            ground: unit.toHitModifier(for: .ground),
+            jump: unit.toHitModifier(for: .jump)
+        )
+        guard !spoken.isEmpty else { return choice }
+        let joiner = choice.hasSuffix(".") ? " " : ". "
+        return choice + joiner + spoken
+    }
+}
+
+/// What each move does to this ’Mech’s shot and to shots against it. The number is its TMM for that choice.
+enum MoveChoiceMeaning {
+    static let rule = "Under 1″ counts as standing still. Enemies ignore its TMM, and its own shots are 1 easier. Walk stays on the ground. Jump, when the card has a j, is a straight hop that ignores woods and hills."
+    static let tmmHelp = "Added to shots against this ’Mech when it moved at least 1″. Standing still drops it, and its own shots are 1 easier."
+
+    static func note(mode: MovementMode, ground: Int, jump: Int) -> String? {
+        switch mode {
+        case .standstill:
+            return ground > 0 ? "Easier to hit. Its shot is 1 easier." : "Its shot is 1 easier."
+        case .ground:
+            return ground > 0 ? "Along the ground. Harder to hit by \(ground)." : "Along the ground. Shoots normally."
+        case .sprint:
+            return ground > 0 ? "Along the ground, farther. Harder to hit by \(ground). Can’t shoot." : "Along the ground, farther. Can’t shoot."
+        case .jump:
+            return "Straight hop. Ignores woods and hills. Harder to hit by \(jump). Its shot is 2 harder."
+        case .unset:
+            return nil
+        }
+    }
+
+    /// To-hit half for VoiceOver. Sprint’s distance line already says it can’t shoot.
+    static func spoken(mode: MovementMode, ground: Int, jump: Int) -> String {
+        switch mode {
+        case .sprint:
+            return ground > 0 ? "Harder to hit by \(ground)" : ""
+        default:
+            return note(mode: mode, ground: ground, jump: jump) ?? ""
+        }
     }
 }
 

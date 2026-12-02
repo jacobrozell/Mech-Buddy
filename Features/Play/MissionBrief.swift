@@ -54,12 +54,21 @@ struct MissionBrief: View {
             if showsDetails, let notes = mission?.coachNotes, !notes.isEmpty {
                 tips(notes)
             }
-            if let mission {
+            if let mission, let force {
                 if showsDetails {
                     sectionTitle("Forces")
                 }
-                let sideA = mission.sides.lanceA.map { PlayForceMath.shortName($0.name) }
-                let sideB = mission.sides.lanceB.map { PlayForceMath.shortName($0.name) }
+                if force.canChoose {
+                    boxPicker(mission)
+                } else if let boxId = force.boxId {
+                    Text(MissionBoxForce.caption(boxId))
+                        .font(TMFont.detail)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("as.modeHome.boxForce.caption")
+                }
+                let sideA = force.sides.lanceA.map { PlayForceMath.shortName($0.name) }
+                let sideB = force.sides.lanceB.map { PlayForceMath.shortName($0.name) }
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: TMSpace.sm) {
                         roster(.lanceA, names: sideA)
@@ -78,8 +87,13 @@ struct MissionBrief: View {
                     minisLine(check)
                 }
                 if showsDetails, let layout = mission.layout {
-                    sectionTitle("Maps needed")
-                    MissionMapsSection(layout: layout, ownedMaps: ownedMapNames, missionId: mission.scenarioId)
+                    sectionTitle(force.openTable ? "Table" : "Maps needed")
+                    MissionMapsSection(
+                        layout: layout,
+                        ownedMaps: ownedMapNames,
+                        missionId: mission.scenarioId,
+                        printedMapsRequired: !force.openTable
+                    )
                 }
             }
             if stop.state == .locked, let soon = stop.comingSoon {
@@ -113,6 +127,28 @@ struct MissionBrief: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var force: MissionBoxForce.Resolved? {
+        guard let mission else { return nil }
+        let owned = Set((dependencies.preferences.collection?.boxes ?? [:]).compactMap { $0.value > 0 ? $0.key : nil })
+        return MissionBoxForce.resolve(
+            scenario: mission,
+            ownedBoxIds: owned,
+            preferred: dependencies.preferences.boxForces[mission.scenarioId]
+        )
+    }
+
+    private func boxPicker(_ mission: GuidedScenarioDTO) -> some View {
+        Picker("Your ’Mechs", selection: Binding(
+            get: { force?.boxId ?? MissionBoxForce.alphaStrikeBox },
+            set: { dependencies.preferences.boxForces[mission.scenarioId] = $0 }
+        )) {
+            Text(MissionBoxForce.shortTitle(MissionBoxForce.alphaStrikeBox)).tag(MissionBoxForce.alphaStrikeBox)
+            Text(MissionBoxForce.shortTitle(MissionBoxForce.agoac)).tag(MissionBoxForce.agoac)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("as.modeHome.boxForce")
+    }
+
     private var metaLine: String? {
         guard let mission else { return nil }
         let size = "\(mission.sides.lanceA.count) vs \(mission.sides.lanceB.count)"
@@ -131,7 +167,8 @@ struct MissionBrief: View {
     /// Only once the player has recorded a collection (onboarding or the Force tab).
     private func miniCheck(for mission: GuidedScenarioDTO) -> MiniCheck? {
         guard let owned = dependencies.preferences.collection else { return nil }
-        let forces = (mission.sides.lanceA + mission.sides.lanceB).map(\.name)
+        let sides = force?.sides ?? mission.sides
+        let forces = (sides.lanceA + sides.lanceB).map(\.name)
         return CollectionMath.miniCheck(
             forces: forces, collection: owned, boxes: dependencies.boxSets, standIns: dependencies.standIns
         )

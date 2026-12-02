@@ -444,3 +444,25 @@ struct MissionLayoutDescriptionTests {
         #expect(!text.contains("Maps, left to right"))
     }
 }
+
+@Suite("What a move means")
+struct MoveChoiceMeaningTests {
+    @Test("Each choice says how it changes hitting, using this ’Mech’s TMM")
+    func notes() {
+        #expect(MoveChoiceMeaning.note(mode: .standstill, ground: 2, jump: 3) == "Easier to hit. Its shot is 1 easier.")
+        #expect(MoveChoiceMeaning.note(mode: .standstill, ground: 0, jump: 1) == "Its shot is 1 easier.")
+        #expect(MoveChoiceMeaning.note(mode: .ground, ground: 2, jump: 3) == "Along the ground. Harder to hit by 2.")
+        #expect(MoveChoiceMeaning.note(mode: .ground, ground: 0, jump: 1) == "Along the ground. Shoots normally.")
+        #expect(MoveChoiceMeaning.note(mode: .sprint, ground: 2, jump: 3) == "Along the ground, farther. Harder to hit by 2. Can’t shoot.")
+        #expect(MoveChoiceMeaning.note(mode: .sprint, ground: 0, jump: 1) == "Along the ground, farther. Can’t shoot.")
+        #expect(MoveChoiceMeaning.note(mode: .jump, ground: 2, jump: 4) == "Straight hop. Ignores woods and hills. Harder to hit by 4. Its shot is 2 harder.")
+        #expect(MoveChoiceMeaning.note(mode: .unset, ground: 2, jump: 3) == nil)
+        #expect(MoveChoiceMeaning.spoken(mode: .sprint, ground: 2, jump: 3) == "Harder to hit by 2")
+        #expect(MoveChoiceMeaning.spoken(mode: .sprint, ground: 0, jump: 1) == "")
+        #expect(MoveChoiceMeaning.rule.contains("Under 1"))
+        #expect(MoveChoiceMeaning.rule.contains("straight hop"))
+        #expect(MoveChoiceMeaning.tmmHelp.contains("at least 1"))
+        #expect(CardReading.skillSetup(4).contains("SKILL:"))
+        #expect(ShotPlainLanguage.cover.contains("Trees are Woods"))
+    }
+}

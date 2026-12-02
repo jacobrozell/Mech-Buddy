@@ -621,8 +621,8 @@ private struct UnitCardBody: View {
         let damage = unit.effectiveDamage
         return [
             StatCell(id: "mv", label: "MV", value: unit.displayMV, helpTitle: "Move", helpBody: "Inches this ’Mech can walk or jump."),
-            StatCell(id: "tmm", label: "TMM", value: "\(unit.effectiveTMM)", helpTitle: "Harder to hit", helpBody: "Added to shots against this ’Mech."),
-            StatCell(id: "skl", label: "SKL", value: "\(unit.skill)"),
+            StatCell(id: "tmm", label: "TMM", value: "\(unit.effectiveTMM)", helpTitle: "Harder to hit", helpBody: MoveChoiceMeaning.tmmHelp),
+            StatCell(id: "skl", label: "SKL", value: "\(unit.skill)", helpTitle: "Skill", helpBody: CardReading.skillHelp),
             StatCell(
                 id: "dmg",
                 label: "DMG",

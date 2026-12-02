@@ -86,10 +86,10 @@ public enum MovementMode: String, Codable, Sendable, CaseIterable {
     public var coachDetail: String {
         switch self {
         case .unset: "Record how this miniature moved on the table."
-        case .standstill: "Moved less than 1 inch. Easier for it to shoot."
-        case .ground: "Walked up to its Move inches on the card. Normal."
-        case .sprint: "Ran extra far (about 1½× Move). It cannot shoot this turn."
-        case .jump: "Jumped using the jump number on its card. Harder for it to shoot."
+        case .standstill: "Moved less than 1 inch. Enemies ignore its TMM, and its own shots are 1 easier."
+        case .ground: "Moved at least 1 inch, up to its Move. Enemies add its TMM."
+        case .sprint: "Ran about 1½× Move. Enemies add its TMM. It cannot shoot this turn."
+        case .jump: "Jumped. Enemies add its TMM plus 1. Its own shots are 2 harder."
         }
     }
 

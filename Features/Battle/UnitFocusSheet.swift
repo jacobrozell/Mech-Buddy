@@ -320,10 +320,10 @@ struct UnitFocusSheet: View {
                 value: marked("\(unit.effectiveTMM)", changed: unit.effectiveTMM != unit.tmm),
                 helpTitle: "Harder to hit",
                 helpBody: unit.crits.mpHit
-                    ? "Halved by an MP hit."
-                    : "Added to shots against this ’Mech."
+                    ? "Halved by an MP hit. \(MoveChoiceMeaning.tmmHelp)"
+                    : MoveChoiceMeaning.tmmHelp
             ),
-            StatCell(id: "skl", label: "SKL", value: "\(unit.skill)"),
+            StatCell(id: "skl", label: "SKL", value: "\(unit.skill)", helpTitle: "Skill", helpBody: CardReading.skillHelp),
             StatCell(
                 id: "dmg",
                 label: "DMG",
