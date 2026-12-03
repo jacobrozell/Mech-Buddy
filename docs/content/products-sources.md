@@ -6,7 +6,7 @@ Added 2026-11-30 to `as-box-sets.json` (boxes, ForcePacks, map packs), `as-card-
 
 Contents are chassis names only (no variants) from the ForcePack tables on <https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs> and the Sarna page of each box. Catalyst's store (store.catalystgamelabs.com) returned HTTP 429 to automated reads, so print status of each pack is **not confirmed** against the store. The Master Unit List was not read: every new face is `checked: null` with no stats, Size left empty (nil), and no MUL id.
 
-Not added / not confirmed: Clan Battle Star (no source found), Beginner Box 1st Edition (Griffin, Wolverine; superseded), Beginner Box 40th Anniversary and the 2026 ilClan Starter Box (contents not read), Alpha Strike / Commander's Edition map sets and MapPack Alpine, Lowlands, Hills/Ruins (no such products found), BattleMat map packs other than the Grassland Collection size, Aces: Scouring Sands, the Clan Invasion Elemental bonus points. Variants in the Sarna tables (record-sheet variants) are not the printed minis, so they were left out.
+Not added / not confirmed: Clan Battle Star (no source found), Beginner Box 1st Edition (Griffin, Wolverine; superseded), Beginner Box 40th Anniversary and the 2026 ilClan Starter Box (contents not read), Alpha Strike / Commander's Edition map sets and MapPack Alpine, Lowlands, Hills/Ruins (no such products found), BattleMat map packs other than the Grassland Collection size, Aces: Scouring Sands, the Clan Invasion Elemental bonus points. Aces: Snowblind’s eight plastic ’Mechs were added 2026-12-02 from its Sarna contents list. Its vehicle and infantry tokens are not minis in that list, so they are not in the box. Variants in the Sarna tables (record-sheet variants) are not the printed minis, so they were left out.
 
 ## Products
 
@@ -14,6 +14,7 @@ Not added / not confirmed: Clan Battle Star (no source found), Beginner Box 1st 
 |---|---|---|---|---|
 | beginner-box-2e | Beginner Box (2nd Edition) | 2 | confirmed (Sarna) | https://www.sarna.net/wiki/BattleTech_Beginner_Box,_Second_Edition |
 | clan-invasion-box | Clan Invasion | 5 | confirmed (Sarna) | https://www.sarna.net/wiki/BattleTech:_Clan_Invasion |
+| aces-snowblind | Aces: Snowblind | 8 | confirmed (Sarna), plastic ’Mechs only | https://www.sarna.net/wiki/BattleTech_Aces:_Snowblind |
 | fp-is-command | Inner Sphere Command Lance | 4 | confirmed (Sarna) | https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs |
 | fp-is-battle | Inner Sphere Battle Lance | 4 | confirmed (Sarna) | https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs |
 | fp-is-direct-fire | Inner Sphere Direct Fire Lance | 4 | confirmed (Sarna) | https://www.sarna.net/wiki/Miniatures_-_Catalyst_Game_Labs |

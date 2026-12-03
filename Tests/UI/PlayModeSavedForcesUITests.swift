@@ -30,18 +30,17 @@ final class PlayModeSavedForcesUITests: XCTestCase {
         XCTAssertTrue(element(app, "as.card.entry.error.name").waitForExistence(timeout: 5))
 
         fill(app, "name", "Raven RVN-3L")
+        // The library knows Raven but has no numbers for it, so the form says so.
+        XCTAssertTrue(element(app, "as.card.entry.known").waitForExistence(timeout: 5))
         // Size has no default: a hand-entered card must say its Size.
-        app.keyboards.buttons["Return"].firstMatch.tap()
         tap(app.buttons["as.card.entry.size"])
-        tap(app.buttons["Size 1"])
+        tap(app.buttons["Size 1 · Light"])
         fill(app, "pv", "28")
         fill(app, "move", "6")
         fill(app, "tmm", "2")
         fill(app, "armor", "3")
         fill(app, "structure", "3")
-        fill(app, "short", "2")
-        fill(app, "medium", "1")
-        fill(app, "long", "0")
+        fill(app, "damage", "2/1/0")
         tap(app.buttons["as.card.entry.save"])
         tap(app.buttons["as.play.setup.unitPicker.done"])
         XCTAssertTrue(app.staticTexts["Your numbers"].waitForExistence(timeout: 5))

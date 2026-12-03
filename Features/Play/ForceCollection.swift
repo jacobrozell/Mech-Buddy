@@ -11,6 +11,8 @@ struct ForceCollectionSection: View {
     var collection: OwnedCollection?
     var boxes: [BoxSetDTO]
     var onEdit: () -> Void
+    /// Opens card entry for a mini the app has no card for. Nil hides the button.
+    var onAddMini: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: TMSpace.sm) {
@@ -44,6 +46,18 @@ struct ForceCollectionSection: View {
                 CollectionMapsCard(collection: collection, boxes: boxes)
             } else {
                 startCard
+            }
+            if let onAddMini {
+                SecondaryActionButton(
+                    title: "Add a mini",
+                    systemImage: "square.and.pencil",
+                    accessibilityIdentifier: "force.collection.addMini",
+                    action: onAddMini
+                )
+                Text("Not in a box here? Type the numbers from its card. It joins your collection and the unit picker.")
+                    .font(TMFont.detail)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .contain)

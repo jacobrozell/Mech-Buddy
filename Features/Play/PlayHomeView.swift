@@ -106,6 +106,8 @@ struct PlayHomeView: View {
                 dependencies.preferences.hasSeenHowToPlay = true
                 if let mission = rulesPromptMission {
                     beginMission(mission, source: "mission", prefersZoom: rulesPromptZoom)
+                } else {
+                    matches.requestNew(.ridgeLine, using: dependencies, source: "mission", prefersZoom: false)
                 }
             }
             Button("Not now", role: .cancel) {}
@@ -202,7 +204,11 @@ struct PlayHomeView: View {
 
     private func startMission(_ mission: GuidedScenarioDTO, source: String, prefersZoom: Bool) {
         let isFirstGame = mission.scenarioId == ScenarioId.ridgeLine.rawValue
-        if isFirstGame, !dependencies.preferences.hasSeenHowToPlay, !LaunchArguments.skipRulesPrompt {
+        if FirstGameRulesPrompt.shouldAsk(
+            isRidgeLine: isFirstGame,
+            hasSeenHowToPlay: dependencies.preferences.hasSeenHowToPlay,
+            skipForTests: LaunchArguments.skipRulesPrompt
+        ) {
             rulesPromptMission = mission
             rulesPromptZoom = prefersZoom
             showRulesPrompt = true
@@ -625,9 +631,26 @@ struct PlayHomeView: View {
         playAfterClassic = false
         if let featured {
             startMission(featured, source: "mission", prefersZoom: false)
+        } else if let ridge = missions[ScenarioId.ridgeLine.rawValue] {
+            startMission(ridge, source: "mission", prefersZoom: false)
         } else {
-            matches.requestNew(.ridgeLine, using: dependencies, source: "mission", prefersZoom: false)
+            startRidgeLineBeforeCatalogLoads()
         }
+    }
+
+    /// Classic can dismiss before the mission list arrives. Still ask once, then start Ridge Line.
+    private func startRidgeLineBeforeCatalogLoads() {
+        if FirstGameRulesPrompt.shouldAsk(
+            isRidgeLine: true,
+            hasSeenHowToPlay: dependencies.preferences.hasSeenHowToPlay,
+            skipForTests: LaunchArguments.skipRulesPrompt
+        ) {
+            rulesPromptMission = nil
+            rulesPromptZoom = false
+            showRulesPrompt = true
+            return
+        }
+        matches.requestNew(.ridgeLine, using: dependencies, source: "mission", prefersZoom: false)
     }
 
     private func loadContent() async {
@@ -653,6 +676,13 @@ struct PlayHomeView: View {
             loadError = "Could not load content: \(error.localizedDescription)"
             dependencies.logger.error("\(error)", category: "content")
         }
+    }
+}
+
+/// Ridge Line asks “Learn the rules first?” once. Later missions, and a player who already saw it, go straight in.
+enum FirstGameRulesPrompt {
+    static func shouldAsk(isRidgeLine: Bool, hasSeenHowToPlay: Bool, skipForTests: Bool) -> Bool {
+        isRidgeLine && !hasSeenHowToPlay && !skipForTests
     }
 }
 

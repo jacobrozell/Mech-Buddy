@@ -14,6 +14,7 @@ struct ForceListView: View {
     @State private var selection: ForceSelection?
     @State private var editingCollection = false
     @State private var managingSaved = false
+    @State private var addingMini = false
 
     init(previewUnits: [MatchUnitState]? = nil) {
         self.previewUnits = previewUnits
@@ -66,6 +67,9 @@ struct ForceListView: View {
         .sheet(isPresented: $managingSaved) {
             PlaySavedForcesSheet()
         }
+        .sheet(isPresented: $addingMini) {
+            PlayCardEntrySheet(onSave: saveMini)
+        }
         .sheet(isPresented: $editingCollection) {
             CollectionEditSheet(
                 boxes: dependencies.boxSets,
@@ -98,7 +102,8 @@ struct ForceListView: View {
                 ForceCollectionSection(
                     collection: dependencies.preferences.collection,
                     boxes: dependencies.boxSets,
-                    onEdit: { editingCollection = true }
+                    onEdit: { editingCollection = true },
+                    onAddMini: { addingMini = true }
                 )
                 // Saved forces live with Play mode (PM9), so the entry follows the same flag.
                 if dependencies.releaseSurface.isEnabled(.playMode) {
@@ -160,6 +165,19 @@ struct ForceListView: View {
             forcesLoaded: true
         )
         selection = ForceSelection(unit: unit, session: session)
+    }
+
+    /// Saves the card and counts one of that mini as owned.
+    private func saveMini(_ face: CardFaceDTO) {
+        do {
+            try dependencies.userContent.saveUserCard(face)
+            dependencies.reloadUserCards()
+            var owned = dependencies.preferences.collection ?? .empty
+            owned.addSingle(face.name)
+            dependencies.preferences.recordCollection(owned)
+        } catch {
+            dependencies.logger.error("save mini: \(error)", category: "persistence")
+        }
     }
 
     private func loadForces() async {

@@ -216,7 +216,11 @@ struct BattleFlowView: View {
                     onRematch: {
                         store.rematch(
                             from: dependencies.content,
-                            force: MissionBoxForceSelection.current(for: session.scenarioId ?? .ridgeLine, dependencies: dependencies)
+                            force: MissionBoxForceSelection.current(
+                                for: session.scenarioId ?? .ridgeLine,
+                                dependencies: dependencies,
+                                savedUnitNames: session.units.map(\.name)
+                            )
                         )
                     },
                     onNextMission: nextMissionId(after: session).map { next in

@@ -157,10 +157,16 @@ struct MovementStep: View {
                 .font(TMFont.detail)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if unit.legalMovementModes.contains(order.mode) {
-                Button("Done: \(tileVerb(order.mode))") {
-                    lastChoice = "\(unit.id.uuidString)-\(order.mode.rawValue)"
-                    onSetMove(unit.id, order.mode)
+            if let mode = BotMoveFallback.mode(for: order.mode, legal: unit.legalMovementModes) {
+                if mode != order.mode {
+                    Text("That move isn’t open to it this turn. Next best:")
+                        .font(TMFont.detail)
+                        .foregroundStyle(TMColor.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button("Done: \(tileVerb(mode))") {
+                    lastChoice = "\(unit.id.uuidString)-\(mode.rawValue)"
+                    onSetMove(unit.id, mode)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(TMColor.side(unit.side))
@@ -525,6 +531,18 @@ private struct MoveOrderEntry: Identifiable {
             case .done: recorded
             }
         }
+    }
+}
+
+/// The bot's move, or the nearest legal one when its pick isn't open (no jump jets, can't sprint).
+enum BotMoveFallback {
+    static func mode(for wanted: MovementMode, legal: [MovementMode]) -> MovementMode? {
+        let order: [MovementMode] = switch wanted {
+        case .jump, .sprint: [wanted, .ground, .standstill]
+        case .ground: [.ground, .standstill]
+        case .standstill, .unset: [wanted, .standstill]
+        }
+        return order.first { legal.contains($0) } ?? legal.first { $0 != .unset }
     }
 }
 

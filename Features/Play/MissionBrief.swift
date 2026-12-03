@@ -87,7 +87,7 @@ struct MissionBrief: View {
                     minisLine(check)
                 }
                 if showsDetails, let layout = mission.layout {
-                    sectionTitle(force.openTable ? "Table" : "Maps needed")
+                    sectionTitle(MissionBriefCopy.mapSectionTitle(openTable: force.openTable))
                     MissionMapsSection(
                         layout: layout,
                         ownedMaps: ownedMapNames,
@@ -391,5 +391,11 @@ struct MissionDetailSheet: View {
             }
         }
         .accessibilityIdentifier("as.modeHome.missionSheet")
+    }
+}
+
+enum MissionBriefCopy {
+    static func mapSectionTitle(openTable: Bool) -> String {
+        openTable ? "Table" : "Maps needed"
     }
 }

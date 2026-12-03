@@ -475,7 +475,8 @@
       "chassis": "Fire Moth",
       "printedCard": "as-box-fire-moth",
       "boxes": [
-        "alpha-strike-box"
+        "alpha-strike-box",
+        "aces-snowblind"
       ],
       "techBase": "clan",
       "role": null,
@@ -1190,7 +1191,8 @@
       "chassis": "Arctic Cheetah",
       "printedCard": "fp-arctic-cheetah",
       "boxes": [
-        "fp-clan-support"
+        "fp-clan-support",
+        "aces-snowblind"
       ],
       "techBase": "clan",
       "role": null,
@@ -2684,6 +2686,32 @@
       "note": "Not read from the Master Unit List or a card. The variant, Size and every number come from your card or the MUL; enter them by hand."
     },
     {
+      "id": "grendel",
+      "name": "Grendel",
+      "chassis": "Grendel",
+      "printedCard": "fp-grendel",
+      "boxes": [
+        "aces-snowblind"
+      ],
+      "techBase": "clan",
+      "role": null,
+      "mulId": null,
+      "mulURL": null,
+      "sz": null,
+      "pv": null,
+      "mv": null,
+      "tmm": null,
+      "s": null,
+      "m": null,
+      "l": null,
+      "ov": null,
+      "armor": null,
+      "structure": null,
+      "abilities": null,
+      "checked": null,
+      "note": "Not read from the Master Unit List or a card. The variant, Size and every number come from your card or the MUL; enter them by hand."
+    },
+    {
       "id": "griffin",
       "name": "Griffin",
       "chassis": "Griffin",
@@ -2743,7 +2771,8 @@
       "chassis": "Grizzly",
       "printedCard": "fp-grizzly",
       "boxes": [
-        "fp-clan-direct-fire"
+        "fp-clan-direct-fire",
+        "aces-snowblind"
       ],
       "techBase": "clan",
       "role": null,
@@ -3631,7 +3660,8 @@
       "chassis": "Kingfisher",
       "printedCard": "fp-kingfisher",
       "boxes": [
-        "fp-clan-heavy-battle"
+        "fp-clan-heavy-battle",
+        "aces-snowblind"
       ],
       "techBase": "clan",
       "role": null,
@@ -4441,7 +4471,8 @@
       "chassis": "Nova Cat",
       "printedCard": "fp-nova-cat",
       "boxes": [
-        "fp-clan-fire"
+        "fp-clan-fire",
+        "aces-snowblind"
       ],
       "techBase": "clan",
       "role": null,
@@ -4967,6 +4998,32 @@
       "printedCard": "fp-rifleman-iic",
       "boxes": [
         "fp-clan-direct-fire"
+      ],
+      "techBase": "clan",
+      "role": null,
+      "mulId": null,
+      "mulURL": null,
+      "sz": null,
+      "pv": null,
+      "mv": null,
+      "tmm": null,
+      "s": null,
+      "m": null,
+      "l": null,
+      "ov": null,
+      "armor": null,
+      "structure": null,
+      "abilities": null,
+      "checked": null,
+      "note": "Not read from the Master Unit List or a card. The variant, Size and every number come from your card or the MUL; enter them by hand."
+    },
+    {
+      "id": "rime-otter",
+      "name": "Rime Otter",
+      "chassis": "Rime Otter",
+      "printedCard": "fp-rime-otter",
+      "boxes": [
+        "aces-snowblind"
       ],
       "techBase": "clan",
       "role": null,
@@ -6041,6 +6098,32 @@
         "fp-kurita-ranger"
       ],
       "techBase": "innerSphere",
+      "role": null,
+      "mulId": null,
+      "mulURL": null,
+      "sz": null,
+      "pv": null,
+      "mv": null,
+      "tmm": null,
+      "s": null,
+      "m": null,
+      "l": null,
+      "ov": null,
+      "armor": null,
+      "structure": null,
+      "abilities": null,
+      "checked": null,
+      "note": "Not read from the Master Unit List or a card. The variant, Size and every number come from your card or the MUL; enter them by hand."
+    },
+    {
+      "id": "viking-iic",
+      "name": "Viking IIC",
+      "chassis": "Viking IIC",
+      "printedCard": "fp-viking-iic",
+      "boxes": [
+        "aces-snowblind"
+      ],
+      "techBase": "clan",
       "role": null,
       "mulId": null,
       "mulURL": null,

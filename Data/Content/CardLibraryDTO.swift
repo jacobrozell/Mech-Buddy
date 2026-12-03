@@ -171,4 +171,15 @@ public struct CardLibrary: Sendable {
 
     /// Faces Play can use as-is (§ 10 checking rule).
     public var checkedFaces: [CardFaceDTO] { faces.filter(\.isChecked) }
+
+    /// The library card a typed name refers to: same name, else the only card of that chassis. Hand-entered cards
+    /// are skipped. Nil when the app has never heard of it.
+    public func known(_ typed: String) -> CardFaceDTO? {
+        let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        let library = faces.filter { !$0.isUserCard }
+        if let exact = library.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) { return exact }
+        let sameChassis = library.filter { UnitChassis.matches($0.chassis, name) }
+        return sameChassis.count == 1 ? sameChassis.first : nil
+    }
 }

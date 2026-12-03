@@ -11,10 +11,11 @@ struct OnboardingBoxesStep: View {
     @Binding var collection: OwnedCollection
     @Binding var noneYet: Bool
     /// "Something else": owns products that aren't starters. Counts as answered; they're added from the Force tab.
+    /// Starters include the Core Box and Aces: Snowblind, which are in stores with the older four.
     @State private var somethingElse = false
 
     /// Starter products only. The whole catalog lives on the Force tab's collection screen.
-    static let starterIDs = ["agoac", "alpha-strike-box", "beginner-box-2e", "clan-invasion-box"]
+    static let starterIDs = ["agoac", "alpha-strike-box", "beginner-box-2e", "clan-invasion-box", "core-box", "aces-snowblind"]
 
     private var starters: [BoxSetDTO] {
         Self.starterIDs.compactMap { id in boxes.first { $0.id == id } }

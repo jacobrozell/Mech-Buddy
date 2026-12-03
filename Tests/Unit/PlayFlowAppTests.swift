@@ -242,16 +242,39 @@ struct RulesGroupTests {
 
 @Suite("Release surface")
 struct ReleaseSurfaceTests {
-    @Test("The shipping surface has the first missions and Classic teaser only")
+    @Test("The shipping surface has all of Alpha Strike play; Classic tools, MUL fetch, and the tip jar stay off")
     func shipping() {
         let surface = ReleaseSurface(isFullProductSurface: false)
-        for flag in [ReleaseFlag.alphaStrikePlay, .ridgeLineMission, .missionLadder, .classicComingSoonEntry] {
+        for flag in [ReleaseFlag.alphaStrikePlay, .ridgeLineMission, .missionLadder, .classicComingSoonEntry, .playMode,
+                     .playModeMultiSide, .playObjectives, .playBoards, .playSoloBot, .fullLancesScenario,
+                     .physicalOvWithdrawal, .matchHistory] {
             #expect(surface.isEnabled(flag), "\(flag)")
         }
-        for flag in [ReleaseFlag.playMode, .playModeMultiSide, .playObjectives, .playBoards, .fullLancesScenario,
-                     .physicalOvWithdrawal, .classicPlayTools, .mulNetworkFetch, .matchHistory, .tipJar] {
+        for flag in [ReleaseFlag.classicPlayTools, .mulNetworkFetch, .tipJar] {
             #expect(!surface.isEnabled(flag), "\(flag)")
         }
+    }
+
+    @Test("A bot move that isn't legal falls back to the next best legal move")
+    func botMoveFallback() {
+        #expect(BotMoveFallback.mode(for: .jump, legal: [.standstill, .ground, .sprint, .jump]) == .jump)
+        #expect(BotMoveFallback.mode(for: .jump, legal: [.standstill, .ground, .sprint]) == .ground)
+        #expect(BotMoveFallback.mode(for: .sprint, legal: [.standstill]) == .standstill)
+        #expect(BotMoveFallback.mode(for: .ground, legal: []) == nil)
+    }
+
+    @Test("The first-game rules prompt asks once, and only for Ridge Line")
+    func rulesPromptAsksOnce() {
+        #expect(FirstGameRulesPrompt.shouldAsk(isRidgeLine: true, hasSeenHowToPlay: false, skipForTests: false))
+        #expect(!FirstGameRulesPrompt.shouldAsk(isRidgeLine: true, hasSeenHowToPlay: true, skipForTests: false))
+        #expect(!FirstGameRulesPrompt.shouldAsk(isRidgeLine: false, hasSeenHowToPlay: false, skipForTests: false))
+        #expect(!FirstGameRulesPrompt.shouldAsk(isRidgeLine: true, hasSeenHowToPlay: false, skipForTests: true))
+    }
+
+    @Test("An open table is titled Table, and a printed map pack is titled Maps needed")
+    func mapSectionTitle() {
+        #expect(MissionBriefCopy.mapSectionTitle(openTable: true) == "Table")
+        #expect(MissionBriefCopy.mapSectionTitle(openTable: false) == "Maps needed")
     }
 
     @Test("The full surface turns everything on except the tip jar")

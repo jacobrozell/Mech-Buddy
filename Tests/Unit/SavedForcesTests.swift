@@ -139,6 +139,20 @@ struct SavedForcesTests {
         #expect(UserCardDraft.normalizedMove("-4") == nil)
     }
 
+    @Test("The damage line splits like the printed card")
+    func damageLine() {
+        var draft = UserCardDraft()
+        #expect(draft.damageLine.isEmpty)
+        draft.damageLine = "5/5/5"
+        #expect([draft.short, draft.medium, draft.long] == ["5", "5", "5"])
+        draft.damageLine = "2 1 0*"
+        #expect([draft.short, draft.medium, draft.long] == ["2", "1", "0*"])
+        draft.damageLine = "3"
+        #expect([draft.short, draft.medium, draft.long] == ["3", "", ""])
+        #expect(draft.issue(for: .medium) != nil)
+        #expect(UserCardDraft.sizeName(4) == "Assault")
+    }
+
     @Test("Each field is validated; 0* means minimal damage")
     func validation() throws {
         var draft = UserCardDraft()

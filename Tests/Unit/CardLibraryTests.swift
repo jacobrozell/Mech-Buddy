@@ -15,7 +15,7 @@ struct CardLibraryTests {
     @Test("The 40 box faces keep 21 checked; ForcePack faces are all unchecked")
     func counts() throws {
         let lib = try library()
-        #expect(lib.faces.count == 243)
+        #expect(lib.faces.count == 246)
         #expect(lib.checkedFaces.count == 21)
         #expect(lib.faces(box: "alpha-strike-box").count == 26)
         #expect(lib.faces(box: "agoac").count == 14)

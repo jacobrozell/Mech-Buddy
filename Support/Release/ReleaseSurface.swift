@@ -38,14 +38,14 @@ public struct ReleaseSurface: ReleaseSurfaceProviding, Sendable {
 
     public func isEnabled(_ flag: ReleaseFlag) -> Bool {
         switch flag {
-        case .alphaStrikePlay, .ridgeLineMission, .missionLadder:
+        case .alphaStrikePlay, .ridgeLineMission, .missionLadder, .fullLancesScenario, .playMode, .playModeMultiSide,
+             .playObjectives, .playBoards, .playSoloBot, .physicalOvWithdrawal, .matchHistory:
             return true
         case .classicComingSoonEntry:
             return true
         case .tipJar:
             return false
-        case .fullLancesScenario, .playMode, .playModeMultiSide, .playObjectives, .playBoards, .playSoloBot, .physicalOvWithdrawal,
-             .classicPlayTools, .mulNetworkFetch, .matchHistory:
+        case .classicPlayTools, .mulNetworkFetch:
             return isFullProductSurface
         }
     }

@@ -158,7 +158,12 @@ struct CombatSolverSheet: View {
                     syncTargetMoveFromDefender()
                     restoreRange()
                 }
-                .onChange(of: attackerId) { _, _ in
+                .onChange(of: attackerId) { oldId, _ in
+                    // The player overrode the last bot shooter's pick; keep their target for the next bot shooter.
+                    let previousPick = oldId
+                        .flatMap { id in live.units.first { $0.id == id } }
+                        .flatMap { live.botTarget(for: $0)?.unitID }
+                    let keptOverride = previousPick != nil && defenderId != nil && defenderId != previousPick
                     d1 = nil
                     d2 = nil
                     minimalDie = nil
@@ -168,10 +173,10 @@ struct CombatSolverSheet: View {
                     insight.attackKind = .weapon
                     diceMode = Self.openingDiceMode(session: live, attackerId: attackerId)
                     // A shooter from the other side can't keep a target on its own side.
-                    if let attacker, let pick = live.botTarget(for: attacker) {
+                    if let attacker, let defender, defender.side == attacker.side {
+                        defenderId = live.botTarget(for: attacker)?.unitID
+                    } else if !keptOverride, let attacker, let pick = live.botTarget(for: attacker) {
                         defenderId = pick.unitID
-                    } else if let attacker, let defender, defender.side == attacker.side {
-                        defenderId = nil
                     } else if defenderId == nil, let only = Self.openingDefender(session: live, attackerId: attackerId) {
                         defenderId = only
                     }

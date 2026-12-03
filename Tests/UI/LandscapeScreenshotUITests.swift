@@ -40,7 +40,7 @@ final class LandscapeScreenshotUITests: XCTestCase {
         scrollInto(app, app.buttons["as.play.setup.cardEntry"])
         go(app.buttons["as.play.setup.cardEntry"])
         shot(app, "card-entry")
-        let pv = app.textFields["as.card.entry.long"]
+        let pv = app.textFields["as.card.entry.damage"]
         scrollInto(app, pv)
         go(pv)
         pv.typeText("1")

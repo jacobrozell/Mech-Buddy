@@ -44,6 +44,15 @@ struct ProductCatalogTests {
         }
     }
 
+    @Test("A typed name finds its library card by name or chassis; an unknown mini finds nothing")
+    func knownByName() throws {
+        let lib = CardLibrary(try catalog.cardLibrary())
+        #expect(lib.known("grendel")?.chassis == "Grendel")
+        #expect(lib.known("Viking IIC")?.techBase == .clan)
+        #expect(lib.known("Stone Rhino") == nil)
+        #expect(lib.known("  ") == nil)
+    }
+
     @Test("New faces are unchecked and carry no stats")
     func newFacesUnchecked() throws {
         for face in try catalog.cardLibrary().cards where face.printedCard.hasPrefix("fp-") {
@@ -105,7 +114,7 @@ struct ProductSectionTests {
     @Test("Onboarding starters exist in the catalog")
     func starters() throws {
         let ids = Set(try catalog.boxSets().boxes.map(\.id))
-        for id in ["agoac", "alpha-strike-box", "beginner-box-2e", "clan-invasion-box"] { #expect(ids.contains(id), "\(id)") }
+        for id in ["agoac", "alpha-strike-box", "beginner-box-2e", "clan-invasion-box", "core-box", "aces-snowblind"] { #expect(ids.contains(id), "\(id)") }
     }
 
     @Test("Unchecked faces have no Size; checked faces always have one")

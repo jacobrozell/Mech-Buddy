@@ -27,3 +27,6 @@ __pycache__/
 
 # Rulebooks and record sheets are the owner's copies: never commit them.
 ongoing/**/*.pdf
+
+# Playtest screenshots stay on this machine.
+ongoing/play-*/

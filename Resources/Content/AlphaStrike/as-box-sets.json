@@ -183,6 +183,28 @@
       ]
     },
     {
+      "id": "aces-snowblind",
+      "title": "Aces: Snowblind",
+      "subtitle": "Eight Clan ’Mechs for Aces",
+      "game": "alphaStrike",
+      "miniCount": 8,
+      "units": [
+        "Fire Moth G",
+        "Arctic Cheetah A",
+        "Grendel A",
+        "Rime Otter Prime",
+        "Nova Cat B",
+        "Grizzly 3",
+        "Kingfisher C",
+        "Viking IIC"
+      ],
+      "requires": [
+        "alpha-strike-box"
+      ],
+      "sourceURL": "https://www.sarna.net/wiki/BattleTech_Aces:_Snowblind",
+      "contentsConfirmed": true
+    },
+    {
       "id": "fp-is-command",
       "title": "Inner Sphere Command Lance",
       "subtitle": "ForcePack",

@@ -89,6 +89,30 @@ public struct UserCardDraft: Equatable, Sendable {
         specials = face.abilities ?? ""
     }
 
+    /// The card's damage line, "5/5/5" or "2/1/0*". Splits on slashes, dashes, dots, or spaces.
+    public var damageLine: String {
+        get {
+            let parts = [short, medium, long]
+            return parts.allSatisfy(\.isEmpty) ? "" : parts.joined(separator: "/")
+        }
+        set {
+            let parts = newValue.split(whereSeparator: { "/-·, ".contains($0) }).map(String.init)
+            short = parts.indices.contains(0) ? parts[0] : ""
+            medium = parts.indices.contains(1) ? parts[1] : ""
+            long = parts.indices.contains(2) ? parts[2...].joined() : ""
+        }
+    }
+
+    /// Weight class for a Size, as printed on the size picker.
+    public static func sizeName(_ size: Int) -> String {
+        switch size {
+        case 1: "Light"
+        case 2: "Medium"
+        case 3: "Heavy"
+        default: "Assault"
+        }
+    }
+
     private static func damageText(_ value: Int?, _ minimal: Bool) -> String {
         guard let value else { return "" }
         return minimal ? "0*" : String(value)
@@ -115,7 +139,7 @@ public struct UserCardDraft: Equatable, Sendable {
 
         if Self.integer(pv, in: Self.pvRange) == nil { add(.pv, "PV is a whole number from 1 to 999.") }
         if !(size.map { (1...4).contains($0) } ?? false) { add(.size, "Pick the Size, 1 to 4.") }
-        if Self.normalizedMove(move) == nil { add(.move, "Move looks like 10\", 10\"j or 10\"/6\"j.") }
+        if Self.normalizedMove(move) == nil { add(.move, "Move looks like 10, 6j, or 10/6j. The inch mark is optional.") }
         if Self.integer(tmm, in: Self.tmmRange) == nil { add(.tmm, "TMM is a whole number from 0 to 8.") }
         for (field, text, label) in [(Field.short, short, "Short"), (.medium, medium, "Medium"), (.long, long, "Long")]
         where Self.damage(text) == nil {
