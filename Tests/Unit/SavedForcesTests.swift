@@ -109,6 +109,43 @@ struct SavedForcesTests {
         #expect(force.cards == [face])
     }
 
+    @Test("A built force keeps its PV budget through the store and back into a builder")
+    func budgetRoundTrips() throws {
+        let face = try #require(Self.draft().makeFace())
+        let library = CardLibrary(CardLibraryDTO(contentVersion: "t", cards: []), userCards: [face])
+        var setup = PlaySetup.pickup(budgetPV: 500)
+        setup.forces[.lanceA] = [Self.pick(cardId: face.id)]
+        let store = UserContentStore(container: try PersistenceController.makeContainer(inMemory: true))
+        let made = SavedForces.make(name: "Clan 500", setup: setup, side: .lanceA, library: library)
+        try store.save(made)
+        let saved = try #require(store.savedForces().first)
+        #expect(saved.budgetPV == 500)
+        #expect(saved.pvText == "\(saved.totalPV) of 500 PV")
+
+        let rebuilt = SavedForces.builderSetup(for: saved, pool: .anyCard, library: library)
+        #expect(rebuilt.budget == .pointValue(500))
+        #expect(rebuilt.force(.lanceA).count == 1)
+        try store.save(SavedForces.make(name: "Clan 500", setup: rebuilt, side: .lanceA, library: library, id: saved.id))
+        #expect(store.savedForces().count == 1)
+
+        #expect(SavedForce(name: "Old", picks: []).pvText == "0 PV")
+        #expect(SavedForces.builderSetup(for: nil, pool: .owned, library: library).budget == .pointValue(250))
+    }
+
+    @Test("Loading says when the force is over this game's budget")
+    func loadNoticeWarnsOverBudget() {
+        let ok = SavedForces.LoadResult(added: 0, skipped: 0)
+        let under = BudgetCheck.evaluate(.pointValue(250), picks: [])
+        #expect(SavedForces.loadNotice(name: "A", result: ok, check: under, budget: .pointValue(250)) == "Loaded “A”.")
+
+        var big = Self.pick()
+        big.basePV = 487
+        let over = BudgetCheck.evaluate(.pointValue(250), picks: [big])
+        let text = SavedForces.loadNotice(name: "A", result: .init(added: 1, skipped: 1), check: over, budget: .pointValue(250))
+        #expect(text.contains("1 left out"))
+        #expect(text.contains("487 PV, over this game’s 250"))
+    }
+
     // MARK: Hand-entered cards
 
     @Test("A valid draft makes a checked user card that Play can use")

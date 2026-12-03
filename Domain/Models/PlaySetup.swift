@@ -11,8 +11,7 @@ public enum ForceBudget: Codable, Sendable, Equatable {
     case count(units: Int, sizeCap: Int?)
 
     public static let pvRange = 50...500
-    public static let pvStep = 5
-    public static let pvPresets = [150, 200, 250, 300]
+    public static let pvPresets = [50, 150, 250, 500]
 
     /// Default budget by number of sides **[HOUSE]** (D5): 250 for two, 200 for three, 150 for four.
     public static func defaultPV(sides: Int) -> Int {

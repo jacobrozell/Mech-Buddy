@@ -10,16 +10,27 @@ public struct SavedForce: Codable, Sendable, Equatable, Identifiable {
     public var updatedAt: Date
     public var picks: [ForcePick]
     public var cards: [CardFaceDTO]
+    /// The PV it was built to. Nil for forces saved before budgets were kept.
+    public var budgetPV: Int?
 
-    public init(id: UUID = UUID(), name: String, updatedAt: Date = Date(), picks: [ForcePick], cards: [CardFaceDTO] = []) {
+    public init(
+        id: UUID = UUID(), name: String, updatedAt: Date = Date(), picks: [ForcePick], cards: [CardFaceDTO] = [],
+        budgetPV: Int? = nil
+    ) {
         self.id = id
         self.name = name
         self.updatedAt = updatedAt
         self.picks = picks
         self.cards = cards
+        self.budgetPV = budgetPV
     }
 
     public var totalPV: Int { picks.reduce(0) { $0 + $1.adjustedPV } }
+
+    /// "487 of 500 PV", or "487 PV" with no budget.
+    public var pvText: String {
+        budgetPV.map { "\(totalPV) of \($0) PV" } ?? "\(totalPV) PV"
+    }
 }
 
 /// JSON inside `SDSavedForce.payload`. Versioned so the shape can grow.
@@ -27,6 +38,7 @@ struct SavedForcePayload: Codable {
     var schemaVersion = 1
     var picks: [ForcePick]
     var cards: [CardFaceDTO]
+    var budgetPV: Int?
 }
 
 /// Saved forces and hand-entered cards, in SwiftData (SchemaV2). Rows that fail to decode are skipped, not deleted.
@@ -75,7 +87,10 @@ public final class UserContentStore {
         let rows = (try? context.fetch(FetchDescriptor<SDSavedForce>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]))) ?? []
         return rows.compactMap { row in
             guard let payload = try? JSONDecoder().decode(SavedForcePayload.self, from: row.payload) else { return nil }
-            return SavedForce(id: row.id, name: row.name, updatedAt: row.updatedAt, picks: payload.picks, cards: payload.cards)
+            return SavedForce(
+                id: row.id, name: row.name, updatedAt: row.updatedAt, picks: payload.picks, cards: payload.cards,
+                budgetPV: payload.budgetPV
+            )
         }
     }
 
@@ -83,7 +98,7 @@ public final class UserContentStore {
     /// is one force.
     public func save(_ force: SavedForce) throws {
         let name = force.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let data = try JSONEncoder().encode(SavedForcePayload(picks: force.picks, cards: force.cards))
+        let data = try JSONEncoder().encode(SavedForcePayload(picks: force.picks, cards: force.cards, budgetPV: force.budgetPV))
         let rows = try context.fetch(FetchDescriptor<SDSavedForce>())
         for row in rows where row.id != force.id && row.name.caseInsensitiveCompare(name) == .orderedSame {
             context.delete(row)

@@ -218,8 +218,8 @@ struct PlaySizeStep: View {
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("as.play.setup.budgetKind")
                 switch setup.budget {
-                case .pointValue(let pv):
-                    pvControls(pv)
+                case .pointValue:
+                    PlayPVBudgetField(budget: $setup.budget, identifier: "as.play.setup.budget")
                 case .count(let units, let sizeCap):
                     countControls(units: units, sizeCap: sizeCap)
                 }
@@ -262,36 +262,6 @@ struct PlaySizeStep: View {
                 .disabled(!hasCollection)
                 .accessibilityIdentifier("as.play.setup.pool")
             }
-        }
-    }
-
-    private func pvControls(_ pv: Int) -> some View {
-        VStack(alignment: .leading, spacing: TMSpace.md) {
-            Stepper(value: Binding(
-                get: { pv },
-                set: { setup.budget = .pointValue($0) }
-            ), in: ForceBudget.pvRange, step: ForceBudget.pvStep) {
-                Text("\(pv) PV")
-                    .font(TMFont.readoutM)
-                    .monospacedDigit()
-            }
-            .accessibilityIdentifier("as.play.setup.budget")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TMSpace.sm) { presets(pv) }
-                VStack(alignment: .leading, spacing: TMSpace.sm) { presets(pv) }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func presets(_ pv: Int) -> some View {
-        ForEach(ForceBudget.pvPresets, id: \.self) { preset in
-            Button("\(preset)") { setup.budget = .pointValue(preset) }
-                .buttonStyle(.bordered)
-                .tint(preset == pv ? TMColor.signal : .secondary)
-                .accessibilityLabel("\(preset) PV")
-                .accessibilityAddTraits(preset == pv ? .isSelected : [])
-                .accessibilityIdentifier("as.play.setup.budget.\(preset)")
         }
     }
 

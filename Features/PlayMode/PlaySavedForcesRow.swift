@@ -14,7 +14,9 @@ struct PlaySavedForcesRow: View {
         PlayHomeRow(
             systemImage: "tray.full",
             title: "Saved forces",
-            detail: "\(count) saved · \(cards) hand-entered \(cards == 1 ? "card" : "cards")",
+            detail: count == 0
+                ? "Build a 250 or 500 PV list · \(cards) hand-entered \(cards == 1 ? "card" : "cards")"
+                : "\(count) saved · \(cards) hand-entered \(cards == 1 ? "card" : "cards")",
             identifier: identifier,
             action: action
         )

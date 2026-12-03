@@ -19,6 +19,8 @@ struct PlaySavedForcesSheet: View {
     @State private var failure: String?
     @State private var deletingForce: SavedForce?
     @State private var deletingCard: CardFaceDTO?
+    @State private var building = false
+    @State private var editingForce: SavedForce?
 
     private var isLoading: Bool { onLoad != nil }
 
@@ -30,7 +32,9 @@ struct PlaySavedForcesSheet: View {
                 }
                 Section {
                     if forces.isEmpty {
-                        Text("No saved forces yet. On the Forces step, choose Save this force.")
+                        Text(isLoading
+                            ? "No saved forces yet. On the Forces step, choose Save this force."
+                            : "No saved forces yet. Build one here, or choose Save this force on the Forces step.")
                             .font(TMFont.detail)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("as.play.forces.saved.empty")
@@ -38,10 +42,22 @@ struct PlaySavedForcesSheet: View {
                     ForEach(forces) { force in
                         forceRow(force)
                     }
+                    if !isLoading {
+                        Button {
+                            building = true
+                        } label: {
+                            Label("Build a force", systemImage: "plus").frame(minHeight: 44)
+                        }
+                        .accessibilityIdentifier("as.play.forces.saved.build")
+                    }
                 } header: {
                     Text("Saved forces")
                 } footer: {
-                    if let loadingInto { Text("Loading one replaces \(loadingInto)’s force.") }
+                    if let loadingInto {
+                        Text("Loading one replaces \(loadingInto)’s force.")
+                    } else {
+                        Text("Set a budget like 250 or 500 PV and pick units. Any game can load it.")
+                    }
                 }
                 if !isLoading {
                     Section {
@@ -116,6 +132,12 @@ struct PlaySavedForcesSheet: View {
             .sheet(isPresented: $enteringCard) {
                 PlayCardEntrySheet(onSave: saveCard)
             }
+            .sheet(isPresented: $building) {
+                PlayForceBuilderSheet(onSaved: reload)
+            }
+            .sheet(item: $editingForce) { force in
+                PlayForceBuilderSheet(editing: force, onSaved: reload)
+            }
         }
         .presentationDetents([.large])
     }
@@ -124,9 +146,9 @@ struct PlaySavedForcesSheet: View {
     private func forceRow(_ force: SavedForce) -> some View {
         let content = PlayRowLabel(
             title: force.name,
-            detail: "\(PlayModeText.mechs(force.picks.count)) · \(force.totalPV) PV",
+            detail: "\(PlayModeText.mechs(force.picks.count)) · \(force.pvText)",
             extraDetail: force.picks.map(\.name).joined(separator: ", "),
-            trailingSymbol: isLoading ? "square.and.arrow.down" : nil
+            trailingSymbol: isLoading ? "square.and.arrow.down" : "chevron.right"
         )
         Group {
             if let onLoad {
@@ -134,7 +156,9 @@ struct PlaySavedForcesSheet: View {
                     .buttonStyle(.plain)
                     .accessibilityHint("Loads it into \(loadingInto ?? "this side").")
             } else {
-                content.accessibilityElement(children: .combine)
+                Button { editingForce = force } label: { content }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Edits its units and budget.")
             }
         }
         .swipeActions {

@@ -10,6 +10,8 @@ struct PlayForcesStep: View {
     @Binding var setup: PlaySetup
     @Binding var side: SideId
     var onAdd: (SideId) -> Void
+    /// One force on its own (Build a force): no side picker, copy, or save and load.
+    var isBuilder = false
     @Environment(AppDependencies.self) private var dependencies
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var savingForce = false
@@ -19,7 +21,7 @@ struct PlayForcesStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TMSpace.lg) {
-            sidePicker
+            if !isBuilder { sidePicker }
             PlayBudgetBar(check: setup.budgetCheck(side), side: side)
             let picks = setup.force(side)
             if picks.isEmpty {
@@ -39,9 +41,11 @@ struct PlayForcesStep: View {
                 accessibilityIdentifier: "as.play.setup.forces.add.\(side.letter)",
                 action: { onAdd(side) }
             )
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TMSpace.lg) { extraActions }
-                VStack(alignment: .leading, spacing: TMSpace.sm) { extraActions }
+            if !isBuilder {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: TMSpace.lg) { extraActions }
+                    VStack(alignment: .leading, spacing: TMSpace.sm) { extraActions }
+                }
             }
         }
         .alert("Save this force", isPresented: $savingForce) {
@@ -169,9 +173,7 @@ struct PlayForcesStep: View {
         dependencies.reloadUserCards()
         let result = SavedForces.load(force, into: &setup, side: side, library: dependencies.cardLibrary)
         loadingForce = false
-        savedNotice = result.skipped == 0
-            ? "Loaded “\(force.name)”."
-            : "Loaded “\(force.name)”. \(result.skipped) left out: card unavailable or no room."
+        savedNotice = SavedForces.loadNotice(name: force.name, result: result, check: setup.budgetCheck(side), budget: setup.budget)
     }
 
     private func unitRow(_ pick: ForcePick) -> some View {
