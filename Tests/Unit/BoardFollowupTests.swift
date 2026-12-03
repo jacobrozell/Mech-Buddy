@@ -214,6 +214,47 @@ struct BoardSheetTests {
         #expect(again.board.sheets[0].rotation == 90)
         #expect(again.board.sheets[0].area.width == 17)
     }
+
+    @Test("Adding takes the first free grid slot on the table, then past it; removing undoes")
+    func addAndRemove() {
+        var editor = BoardEditor(board: board(width: 44, depth: 34, sheets: [sheet("Grassland #1", x: 0, y: 0)]))
+        #expect(editor.addSheet(named: "Desert #1") == 1)
+        #expect(editor.board.sheets[1] == sheet("Desert #1", x: 22, y: 0))
+        editor.addSheet(named: "Desert #2")
+        editor.addSheet(named: "Desert #3")
+        #expect(editor.board.sheets.map(\.area.x) == [0, 22, 0, 22])
+        #expect(editor.board.sheets.map(\.area.y) == [0, 0, 17, 17])
+        editor.addSheet(named: "City #1")
+        #expect(editor.board.sheets[4].area.x == 44 && editor.board.sheets[4].area.y == 0)
+        #expect(BoardRules.sheetsOffTable(editor.board) == [4])
+
+        editor.removeSheet(0)
+        #expect(editor.board.sheets.count == 4)
+        #expect(editor.board.sheets.first?.name == "Desert #1")
+        _ = editor.undo()
+        #expect(editor.board.sheets.first?.name == "Grassland #1")
+        editor.removeSheet(9)
+        #expect(editor.board.sheets.count == 5)
+    }
+}
+
+@Suite("Board buildings as tracked buildings")
+struct BoardBuildingTests {
+    @Test("Each board building keeps its name, class, CF and height; other pieces are ignored")
+    func fromBoard() {
+        var named = BoardLayout.Feature(kind: .building, area: .init(x: 0, y: 0, width: 4, depth: 3))
+        named.name = "Factory"
+        named.buildingClass = .heavy
+        named.cf = 15
+        named.level = 4
+        let plain = BoardLayout.Feature(kind: .building, area: .init(x: 10, y: 0, width: 4, depth: 3))
+        let woods = BoardLayout.Feature(kind: .woods, area: .init(x: 20, y: 0, width: 5, depth: 5))
+        let tracked = BuildingState.fromBoard(board(features: [named, woods, plain]))
+        #expect(tracked.map(\.id) == ["B1", "B2"])
+        #expect(tracked[0].name == "Factory" && tracked[0].type == .heavy && tracked[0].cf == 15 && tracked[0].heightInches == 4)
+        #expect(tracked[1].name == "Building 2" && tracked[1].type == .medium && tracked[1].cf == 4 && tracked[1].heightInches == 2)
+        #expect(BuildingState.fromBoard(board(features: [woods])).isEmpty)
+    }
 }
 
 @Suite("Board follow-ups: objective tokens")

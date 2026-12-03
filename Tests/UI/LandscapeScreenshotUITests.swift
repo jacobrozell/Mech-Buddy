@@ -160,46 +160,30 @@ final class LandscapeScreenshotUITests: XCTestCase {
         let app = launch()
         go(app.buttons["as.play.boards"])
         shot(app, "boards-list")
-        // Build one from the setup Battlefield step so there is a board to show.
-        app.navigationBars.buttons.firstMatch.firstMatchTap()
-        go(app.buttons["as.play.new"])
-        go(app.buttons["as.play.setup.continue"])
-        go(app.buttons["as.play.setup.continue"])
-        add(app, side: "A", card: "locust-lct-7v", search: "Locust", shotName: nil)
-        go(app.buttons["as.play.setup.forces.side.B"])
-        add(app, side: "B", card: "wasp-wsp-5a", search: "Wasp", shotName: nil)
-        go(app.buttons["as.play.setup.continue"])
-        let ridge = app.buttons["as.play.setup.board.ridgeLine"]
-        scrollInto(app, ridge)
-        go(ridge)
-        shot(app, "setup-4-battlefield-with-board")
-        let edit = app.buttons["as.play.setup.board.edit"]
-        scrollInto(app, edit)
-        go(edit)
+        // New board is the short way into the builder.
+        go(app.buttons["as.play.board.new"])
+        go(app.buttons.matching(identifier: "as.play.board.new.48x36").firstMatch)
         shot(app, "board-editor")
-        let canvas = element(app, "as.board.canvas")
-        if canvas.waitForExistence(timeout: 5) {
-            canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            shot(app, "board-inspector")
+        go(app.buttons["as.board.palette.hill"])
+        go(app.buttons["as.board.selection.done"])
+        go(app.buttons["as.board.palette.woods"])
+        shot(app, "board-inspector")
+        let window = app.windows.firstMatch
+        for _ in 0..<3 {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.3)))
         }
-        scrollInto(app, app.buttons["as.board.inspector.delete"])
         shot(app, "board-inspector-bottom")
+        go(app.buttons["as.board.selection.done"])
+        go(app.buttons["as.board.options"])
+        shot(app, "board-options")
+        go(app.buttons["as.board.addSheet"])
+        shot(app, "board-add-sheet")
+        go(app.buttons["as.board.addSheet.cancel"])
         go(app.buttons["as.board.list"])
         shot(app, "board-piece-list")
-        app.navigationBars.buttons.firstMatch.firstMatchTap()
-        // Options menu: Save board.
-        let more = app.buttons["as.board.options"]
-        go(more)
-        shot(app, "board-options")
-        let save = app.buttons["as.board.save"]
-        if save.waitForExistence(timeout: 3) {
-            save.tap()
-            let name = app.textFields.firstMatch
-            if name.waitForExistence(timeout: 3) { name.tap() }
-            shot(app, "board-save-sheet")
-        } else {
-            miss("board-save-sheet", "no as.board.save in the options menu")
-        }
+        go(app.buttons["as.board.pieceList.done"])
+        go(app.buttons["as.board.done"])
     }
 
     /// 2-side Play game on the Ridge Line board with a Control the Field objective and real dice. Takes the board

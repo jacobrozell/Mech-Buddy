@@ -92,6 +92,18 @@ public struct BuildingState: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
+extension BuildingState {
+    /// The board's buildings as tracked buildings, in board order: its name (or "Building n"), class, CF and height.
+    public static func fromBoard(_ board: BoardLayout) -> [BuildingState] {
+        board.features.filter { $0.kind == .building }.enumerated().map { index, f in
+            let n = index + 1
+            let type = BuildingType(rawValue: (f.buildingClass ?? .medium).rawValue) ?? .medium
+            let name = f.name.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? "Building \(n)"
+            return BuildingState(id: "B\(n)", name: name, type: type, cf: f.cf, heightInches: Int((f.level ?? 2).rounded()))
+        }
+    }
+}
+
 /// Building rules from the Quick-Start Rulebook p. 28 (summary p. 10).
 public enum BuildingRules {
     /// Extra Move to go `inches` through a building, on top of the normal 1″ per inch (p. 28).

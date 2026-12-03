@@ -21,6 +21,7 @@ struct PlayBoardsView: View {
     @State private var message: String?
     @State private var notice: String?
     @State private var importing = false
+    @State private var choosingSize = false
 
     private static let terrainPalette: TerrainPaletteFile? = try? BundleContentCatalogRepository().terrainPalette()
     private var isPicking: Bool { onPick != nil }
@@ -70,6 +71,12 @@ struct PlayBoardsView: View {
         .toolbar {
             if !isPicking {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { choosingSize = true } label: {
+                        Label("New board", systemImage: "plus")
+                    }
+                    .accessibilityIdentifier("as.play.board.new")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { importing = true } label: {
                         Label("Import a board", systemImage: "square.and.arrow.down.on.square")
                     }
@@ -79,6 +86,13 @@ struct PlayBoardsView: View {
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [BoardFileType.type, .json], allowsMultipleSelection: false) { result in
             importFile(result)
+        }
+        .confirmationDialog("Table size", isPresented: $choosingSize, titleVisibility: .visible) {
+            ForEach(Battlefield.matPresets, id: \.title) { preset in
+                Button(preset.title) { createBoard(width: preset.width, depth: preset.depth) }
+                    .accessibilityIdentifier("as.play.board.new.\(Int(preset.width))x\(Int(preset.depth))")
+            }
+            Button("Cancel", role: .cancel) {}
         }
         .alert("Rename board", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
@@ -270,25 +284,25 @@ struct PlayBoardsView: View {
         run { try dependencies.userContent.saveBoard(copy, name: copy.name ?? "Board") }
     }
 
+    /// Saves an empty table and opens it in the builder.
+    private func createBoard(width: Double, depth: Double) {
+        let board = BoardPresets.newBoard(width: width, depth: depth, among: mine.compactMap(\.name))
+        run {
+            let saved = try dependencies.userContent.saveBoard(board, name: board.name ?? "New board")
+            editing = saved.id
+        }
+    }
+
     /// A `.mechboard` file becomes a new board. A bad file is refused with a message and nothing is saved (§ 9.7).
     private func importFile(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            guard size <= BoardFile.maxBytes else { throw BoardFile.ImportError.tooLarge }
-            let data = try Data(contentsOf: url)
-            let imported = try BoardFile.importBoard(from: data, existingNames: mine.compactMap(\.name))
-            try dependencies.userContent.saveBoard(imported.board, name: imported.board.name ?? "Board")
+        switch BoardFileImport.run(url, existingNames: mine.compactMap(\.name), store: dependencies.userContent) {
+        case .success(let text):
             message = nil
-            notice = "Added “\(imported.board.name ?? "board")”." + (imported.notice.map { " " + $0 } ?? "")
-        } catch let error as BoardFile.ImportError {
+            notice = text
+        case .failure(let error):
             notice = nil
-            message = error.message
-        } catch {
-            notice = nil
-            message = "Couldn’t read that file."
+            message = error.text
         }
         reload()
     }
@@ -325,6 +339,30 @@ struct PlayBoardsView: View {
             dependencies.logger.error("boards: \(error)", category: "persistence")
         }
         reload()
+    }
+}
+
+/// Reads a `.mechboard` file and saves it as a new board: from the Boards list's Import, or a file opened from
+/// Files, Mail or AirDrop. Success is the notice to show; nothing is saved on failure.
+enum BoardFileImport {
+    struct Failure: Error { var text: String }
+
+    @MainActor
+    static func run(_ url: URL, existingNames: [String], store: UserContentStore) -> Result<String, Failure> {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            guard size <= BoardFile.maxBytes else { throw BoardFile.ImportError.tooLarge }
+            let data = try Data(contentsOf: url)
+            let imported = try BoardFile.importBoard(from: data, existingNames: existingNames)
+            try store.saveBoard(imported.board, name: imported.board.name ?? "Board")
+            return .success("Added “\(imported.board.name ?? "board")” to your boards." + (imported.notice.map { " " + $0 } ?? ""))
+        } catch let error as BoardFile.ImportError {
+            return .failure(Failure(text: error.message))
+        } catch {
+            return .failure(Failure(text: "Couldn’t read that file."))
+        }
     }
 }
 

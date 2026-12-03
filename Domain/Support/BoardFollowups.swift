@@ -183,6 +183,30 @@ extension BoardEditor {
         mutate { $0.sheets[index].area = placed }
     }
 
+    /// One undoable step: a 22″ × 17″ sheet in the first free slot of a sheet grid, reading left to right, top to
+    /// bottom; past the table's edge when it's full. Returns the new sheet's index.
+    @discardableResult
+    public mutating func addSheet(named name: String) -> Int {
+        let w = MapArrangement.sheetWidth
+        let d = MapArrangement.sheetDepth
+        let limit = BoardLayout.tableRange.upperBound
+        let slots = (0..<Int(limit / d)).flatMap { row in
+            (0..<Int(limit / w)).map { BoardLayout.Rect(x: Double($0) * w, y: Double(row) * d, width: w, depth: d) }
+        }
+        let free = slots.filter { slot in !board.sheets.contains { $0.area.overlaps(slot) } }
+        let spot = free.first { $0.maxX <= board.width && $0.maxY <= board.depth }
+            ?? free.first
+            ?? BoardLayout.Rect(x: 0, y: 0, width: w, depth: d)
+        apply { $0.sheets.append(.init(name: name, area: spot)) }
+        return board.sheets.count - 1
+    }
+
+    /// One undoable step.
+    public mutating func removeSheet(_ index: Int) {
+        guard board.sheets.indices.contains(index) else { return }
+        apply { $0.sheets.remove(at: index) }
+    }
+
     /// One undoable step by (dx, dy) inches (buttons and VoiceOver actions). No magnet: the step is exact.
     public mutating func nudgeSheet(_ index: Int, dx: Double, dy: Double) {
         guard board.sheets.indices.contains(index) else { return }

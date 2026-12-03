@@ -28,7 +28,16 @@ final class BoardBuilderUITests: XCTestCase {
         XCTAssertEqual(element(app, "as.board.counter").label, "1 of 16 choices placed")
         XCTAssertTrue(canvas.label.contains("1 woods"), canvas.label)
 
-        // The inspector opens on the new piece. Move it by dragging it on the table.
+        // The selection bar replaces the palette; the canvas keeps its size.
+        XCTAssertTrue(element(app, "as.board.selection").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "as.board.palette").exists)
+        XCTAssertTrue(element(app, "as.board.selection.title").label.hasPrefix("Woods"), element(app, "as.board.selection.title").label)
+        tap(app.buttons["as.board.selection.rotate.plus"])
+        XCTAssertTrue(element(app, "as.board.piece.0").label.contains("Turned 15"), element(app, "as.board.piece.0").label)
+        tap(app.buttons["as.board.undo"])
+
+        // Details opens the inspector. Move the piece by dragging it on the table.
+        tap(app.buttons["as.board.selection.details"])
         let position = element(app, "as.board.inspector.position")
         XCTAssertTrue(position.waitForExistence(timeout: 5))
         let before = position.label
@@ -48,6 +57,31 @@ final class BoardBuilderUITests: XCTestCase {
         tap(app.buttons["as.board.undo"])
         XCTAssertEqual(element(app, "as.board.counter").label, "1 of 16 choices placed")
         XCTAssertTrue(element(app, "as.board.piece.0").waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSelectionBarLayersAndDone() throws {
+        let app = launch()
+        goToBattlefield(app)
+        tap(app.buttons["as.play.setup.board.build"])
+        XCTAssertTrue(element(app, "as.board.editor").waitForExistence(timeout: 5))
+
+        // Two pieces tapped in land at the centre; the second is on top and selected.
+        tap(app.buttons["as.board.palette.hill"])
+        tap(app.buttons["as.board.selection.done"])
+        tap(app.buttons["as.board.palette.woods"])
+        XCTAssertTrue(element(app, "as.board.piece.1").label.hasPrefix("Woods"), element(app, "as.board.piece.1").label)
+
+        tap(app.buttons["as.board.selection.back"])
+        XCTAssertTrue(element(app, "as.board.piece.0").label.hasPrefix("Woods"), element(app, "as.board.piece.0").label)
+        tap(app.buttons["as.board.undo"])
+        XCTAssertTrue(element(app, "as.board.piece.1").label.hasPrefix("Woods"), element(app, "as.board.piece.1").label)
+
+        tap(app.buttons["as.board.selection.duplicate"])
+        XCTAssertEqual(element(app, "as.board.counter").label, "3 of 16 choices placed")
+        tap(app.buttons["as.board.selection.done"])
+        XCTAssertTrue(element(app, "as.board.palette").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "as.board.selection").exists)
     }
 
     // MARK: List editor only (accessibility path)

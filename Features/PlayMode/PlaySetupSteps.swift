@@ -775,6 +775,17 @@ struct PlayRulesStep: View {
                 }
                 .tint(TMColor.signal)
                 .accessibilityIdentifier("as.play.setup.buildings")
+                if let board = setup.battlefield.board {
+                    let fromBoard = BuildingState.fromBoard(board)
+                    if !fromBoard.isEmpty, fromBoard != setup.rules.buildings {
+                        Button("Use the board’s \(fromBoard.count) \(fromBoard.count == 1 ? "building" : "buildings")", systemImage: "building.2") {
+                            setup.rules.buildings = fromBoard
+                        }
+                        .frame(minHeight: 44)
+                        .accessibilityHint("Replaces this list with the buildings on your board, with their class, CF and height")
+                        .accessibilityIdentifier("as.play.setup.buildings.fromBoard")
+                    }
+                }
                 ForEach(setup.rules.buildings) { b in
                     HStack {
                         Text(b.name).font(TMFont.body)

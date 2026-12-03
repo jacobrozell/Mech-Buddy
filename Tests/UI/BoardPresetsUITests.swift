@@ -106,6 +106,105 @@ final class BoardPresetsUITests: XCTestCase {
         XCTAssertTrue(element(app, "as.play.board.empty").waitForExistence(timeout: 5))
     }
 
+    @MainActor
+    func testNewBoardFromTheList() throws {
+        let app = launch()
+        let tabs = app.tabBars.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20))
+        tabs.buttons["Play"].tap()
+        tap(app.buttons["as.play.boards"])
+        tap(app.buttons["as.play.board.new"])
+        tap(app.buttons.matching(identifier: "as.play.board.new.72x48").firstMatch)
+
+        XCTAssertTrue(element(app, "as.board.editor").waitForExistence(timeout: 5))
+        tap(app.buttons["as.board.palette.woods"])
+        XCTAssertTrue(element(app, "as.board.counter").label.contains("1 of"), element(app, "as.board.counter").label)
+        tap(app.buttons["as.board.done"])
+
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'as.play.board.row.' AND label CONTAINS 'New board'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("6′ × 4′"), row.label)
+        XCTAssertTrue(row.label.contains("1 piece"), row.label)
+    }
+
+    @MainActor
+    func testBoardBuildingsBecomeTrackedBuildings() throws {
+        let app = launch()
+        goToBattlefield(app)
+        scrollTo(app.buttons["as.play.setup.board.build"], app)
+        tap(app.buttons["as.play.setup.board.build"])
+        tap(app.buttons["as.board.list"])
+        tap(app.buttons["as.board.pieceList.add"])
+        tap(app.buttons["as.board.pieceList.add.building-large"])
+        app.navigationBars.buttons.firstMatch.tap()
+        tap(app.buttons["as.board.pieceList.done"])
+        tap(app.buttons["as.board.done"])
+
+        tap(app.buttons["as.play.setup.continue"])
+        let use = app.buttons["as.play.setup.buildings.fromBoard"]
+        scrollTo(use, app)
+        XCTAssertTrue(use.label.contains("1 building"), use.label)
+        use.tap()
+        let remove = app.buttons["as.play.setup.buildings.remove.B1"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The board's building is not in the list")
+        XCTAssertEqual(remove.label, "Remove Building 1")
+        XCTAssertFalse(app.buttons["as.play.setup.buildings.remove.B2"].exists)
+        XCTAssertFalse(use.exists, "The button stays after the list matches the board")
+    }
+
+    @MainActor
+    func testRandomTerrainFillsTheBoardAndUndoClearsIt() throws {
+        let app = launch()
+        let tabs = app.tabBars.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20))
+        tabs.buttons["Play"].tap()
+        tap(app.buttons["as.play.boards"])
+        tap(app.buttons["as.play.board.new"])
+        tap(app.buttons.matching(identifier: "as.play.board.new.72x48").firstMatch)
+        let counter = element(app, "as.board.counter")
+        XCTAssertTrue(counter.waitForExistence(timeout: 5))
+        XCTAssertEqual(counter.label, "0 of 16 choices placed")
+
+        tap(app.buttons["as.board.options"])
+        tap(app.buttons["as.board.random"])
+        XCTAssertEqual(counter.label, "16 of 16 choices placed")
+        XCTAssertTrue(element(app, "as.board.piece.15").exists)
+        tap(app.buttons["as.board.undo"])
+        XCTAssertEqual(counter.label, "0 of 16 choices placed")
+    }
+
+    @MainActor
+    func testAddAndRemoveAMapsheetInTheBuilder() throws {
+        let app = launch()
+        let tabs = app.tabBars.firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 20))
+        tabs.buttons["Play"].tap()
+        tap(app.buttons["as.play.boards"])
+        tap(app.buttons["as.play.board.new"])
+        tap(app.buttons.matching(identifier: "as.play.board.new.48x36").firstMatch)
+        XCTAssertTrue(element(app, "as.board.editor").waitForExistence(timeout: 5))
+        XCTAssertFalse(element(app, "as.board.sheet.0").exists)
+
+        tap(app.buttons["as.board.options"])
+        tap(app.buttons["as.board.addSheet"])
+        XCTAssertTrue(element(app, "as.board.addSheet.list").waitForExistence(timeout: 5))
+        let search = app.searchFields.firstMatch
+        tap(search)
+        search.typeText("River valley")
+        tap(app.buttons.matching(NSPredicate(format: "identifier == 'as.board.addSheet.map' AND label == 'River valley'")).firstMatch)
+
+        XCTAssertTrue(element(app, "as.board.sheet.0").waitForExistence(timeout: 5), "No mapsheet on the board")
+        let position = element(app, "as.board.sheet.inspector.position")
+        XCTAssertTrue(position.waitForExistence(timeout: 5), "The new sheet is not selected")
+        XCTAssertTrue(position.label.hasPrefix("22 × 17″, top left 0″"), position.label)
+
+        tap(app.buttons["as.board.sheet.inspector.remove"])
+        XCTAssertFalse(element(app, "as.board.sheet.0").waitForExistence(timeout: 2), "The sheet stayed")
+        XCTAssertTrue(element(app, "as.board.editor").exists, "Remove closed the editor")
+        tap(app.buttons["as.board.undo"])
+        XCTAssertTrue(element(app, "as.board.sheet.0").waitForExistence(timeout: 5), "Undo did not bring the sheet back")
+    }
+
     // MARK: Helpers
 
     @MainActor

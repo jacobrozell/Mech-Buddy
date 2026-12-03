@@ -10,31 +10,63 @@ struct BoardPaletteView: View {
     /// A drag from a tile: the item and the finger, in the editor's coordinate space. `ended` is true on lift.
     var onDrag: (TerrainPaletteItem, CGPoint, Bool) -> Void
 
+    private enum PaletteGroup: String, CaseIterable {
+        case natural = "Natural", buildings = "Buildings", markers = "Markers"
+
+        init(_ kind: BoardLayout.FeatureKind) {
+            switch kind {
+            case .building, .wall: self = .buildings
+            case .objectiveToken: self = .markers
+            default: self = .natural
+            }
+        }
+    }
+
+    private var groups: [(group: PaletteGroup, items: [TerrainPaletteItem])] {
+        PaletteGroup.allCases.compactMap { group in
+            let members = items.filter { PaletteGroup($0.kind) == group }
+            return members.isEmpty ? nil : (group, members)
+        }
+    }
+
     var body: some View {
         Group {
             if axis == .horizontal {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: TMSpace.sm) { tiles }
-                        .padding(.horizontal, TMSpace.lg)
-                        .padding(.vertical, TMSpace.xs)
+                    HStack(spacing: TMSpace.sm) {
+                        ForEach(Array(groups.enumerated()), id: \.element.group) { index, entry in
+                            if index > 0 { Divider().padding(.vertical, TMSpace.sm) }
+                            HStack(spacing: TMSpace.sm) { ForEach(entry.items, content: tile) }
+                                .accessibilityElement(children: .contain)
+                                .accessibilityLabel(entry.group.rawValue)
+                        }
+                    }
+                    .padding(.horizontal, TMSpace.lg)
+                    .padding(.vertical, TMSpace.xs)
                 }
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: TMSpace.sm)], spacing: TMSpace.sm) { tiles }
-                        .padding(TMSpace.sm)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: TMSpace.sm)], alignment: .leading, spacing: TMSpace.sm) {
+                        ForEach(groups, id: \.group) { entry in
+                            Section {
+                                ForEach(entry.items, content: tile)
+                            } header: {
+                                Text(entry.group.rawValue)
+                                    .font(TMFont.detail.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.top, TMSpace.xs)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                        }
+                    }
+                    .padding(TMSpace.sm)
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Terrain palette")
         .accessibilityIdentifier("as.board.palette")
-    }
-
-    @ViewBuilder
-    private var tiles: some View {
-        ForEach(items) { item in
-            tile(item)
-        }
     }
 
     private func tile(_ item: TerrainPaletteItem) -> some View {

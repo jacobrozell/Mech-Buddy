@@ -101,7 +101,7 @@ final class BoardEditorModel {
     }
 
     func add(_ item: TerrainPaletteItem, centredAt point: BoardLayout.Point? = nil) {
-        let p = point ?? .init(x: board.width / 2, y: board.depth / 2)
+        let p = point ?? editor.openCentre(for: item)
         if item.kind == .objectiveToken {
             addToken(centredAt: point == nil ? nil : p)
             return
@@ -233,6 +233,23 @@ final class BoardEditorModel {
         announce("Deleted")
     }
 
+    func bringToFront(_ id: UUID) {
+        editor.bringToFront(id)
+        commit()
+        announce("In front")
+    }
+
+    func sendToBack(_ id: UUID) {
+        editor.sendToBack(id)
+        commit()
+        announce("At the back")
+    }
+
+    func setShape(_ id: UUID, _ shape: BoardLayout.Shape) {
+        editor.setShape(id, shape)
+        commit()
+    }
+
     func undo() {
         if editor.undo() { afterHistory() }
     }
@@ -258,6 +275,16 @@ final class BoardEditorModel {
             $0.presetUpdatedAt = stored.updatedAt
         }
         commit()
+    }
+
+    /// Replaces every piece with a random p. 8 layout; one undo step brings the old pieces back.
+    func randomBoard() {
+        var rng = SystemRandomNumberGenerator()
+        let filled = BoardRandom.fill(board, sideCount: sideCount, zones: zones, palette: palette.items, using: &rng)
+        editor.apply { $0.features = filled.features }
+        clearSelection()
+        commit()
+        announce("Random board. \(counterText). Undo to go back.")
     }
 
     func resetZones() {
@@ -341,6 +368,19 @@ final class BoardEditorModel {
         if board.sheets.indices.contains(index) {
             announce("Turned \(board.sheets[index].rotation ?? 0) degrees")
         }
+    }
+
+    func addSheet(_ name: String) {
+        selectSheet(editor.addSheet(named: name))
+        commit()
+        announce("\(name) added" + (sheetWarning.map { ". \($0)" } ?? ""))
+    }
+
+    func removeSheet(_ index: Int) {
+        editor.removeSheet(index)
+        sheetSelection = nil
+        commit()
+        announce("Mapsheet removed")
     }
 
     func fitTableToSheets() {

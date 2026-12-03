@@ -332,32 +332,47 @@ struct BoardCanvasView: View {
                 sheetElement(index, sheet, t)
             }
             ForEach(Array(model.board.features.enumerated()), id: \.offset) { index, feature in
-                let box = BoardRules.bounds(of: feature)
-                let center = t.point(feature.area.center)
                 if let id = feature.id {
-                    Color.clear
-                        .frame(width: max(box.width * t.scale, 44), height: max(box.depth * t.scale, 44))
-                        .position(center)
-                        .allowsHitTesting(false)
-                        .accessibilityElement()
-                        .accessibilityLabel(model.spoken(feature))
-                        .accessibilityValue(model.selection == id ? "Selected" : "")
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityIdentifier("as.board.piece.\(index)")
-                        .accessibilityAdjustableAction { direction in
-                            model.rotate(id, by: direction == .increment ? 15 : -15)
-                        }
-                        .accessibilityAction { model.select(id) }
-                        .accessibilityAction(named: "Move left") { model.nudge(id, dx: -model.step, dy: 0) }
-                        .accessibilityAction(named: "Move right") { model.nudge(id, dx: model.step, dy: 0) }
-                        .accessibilityAction(named: "Move up") { model.nudge(id, dx: 0, dy: -model.step) }
-                        .accessibilityAction(named: "Move down") { model.nudge(id, dx: 0, dy: model.step) }
-                        .accessibilityAction(named: "Rotate 15 degrees") { model.rotate(id, by: 15) }
-                        .accessibilityAction(named: "Bigger") { model.bigger(id) }
-                        .accessibilityAction(named: "Smaller") { model.smaller(id) }
-                        .accessibilityAction(named: "Delete") { model.delete(id) }
+                    pieceElement(index, feature, id: id, t)
                 }
             }
+        }
+    }
+
+    private func pieceElement(_ index: Int, _ feature: BoardLayout.Feature, id: UUID, _ t: Transform) -> some View {
+        let box = BoardRules.bounds(of: feature)
+        return Color.clear
+            .frame(width: max(box.width * t.scale, 44), height: max(box.depth * t.scale, 44))
+            .position(t.point(feature.area.center))
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(model.spoken(feature))
+            .accessibilityValue(model.selection == id ? "Selected" : "")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("as.board.piece.\(index)")
+            .accessibilityAdjustableAction { direction in
+                model.rotate(id, by: direction == .increment ? 15 : -15)
+            }
+            .accessibilityAction { model.select(id) }
+            .modifier(PieceMoveActions(model: model, id: id))
+            .accessibilityAction(named: "Rotate 15 degrees") { model.rotate(id, by: 15) }
+            .accessibilityAction(named: "Bigger") { model.bigger(id) }
+            .accessibilityAction(named: "Smaller") { model.smaller(id) }
+            .accessibilityAction(named: "Bring to front") { model.bringToFront(id) }
+            .accessibilityAction(named: "Send to back") { model.sendToBack(id) }
+            .accessibilityAction(named: "Delete") { model.delete(id) }
+    }
+
+    private struct PieceMoveActions: ViewModifier {
+        var model: BoardEditorModel
+        var id: UUID
+
+        func body(content: Content) -> some View {
+            content
+                .accessibilityAction(named: "Move left") { model.nudge(id, dx: -model.step, dy: 0) }
+                .accessibilityAction(named: "Move right") { model.nudge(id, dx: model.step, dy: 0) }
+                .accessibilityAction(named: "Move up") { model.nudge(id, dx: 0, dy: -model.step) }
+                .accessibilityAction(named: "Move down") { model.nudge(id, dx: 0, dy: model.step) }
         }
     }
 

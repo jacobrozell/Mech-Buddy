@@ -25,6 +25,13 @@ public enum BoardPresets {
         return candidate
     }
 
+    /// An empty table for the Boards list's New board: "New board", then "New board 2", ... Zones are generated.
+    public static func newBoard(width: Double, depth: Double, among names: [String], now: Date = Date()) -> BoardLayout {
+        var board = BoardLayout(id: UUID(), name: BoardFile.uniqueName("New board", among: names), createdAt: now, updatedAt: now, width: width, depth: depth)
+        board = board.clampedToTable()
+        return board
+    }
+
     /// A copy of a preset under a new id (for Duplicate).
     public static func duplicate(_ board: BoardLayout, among names: [String], now: Date = Date()) -> BoardLayout {
         var copy = board
